@@ -12,6 +12,7 @@ The artifact is a zip. Put `stormbreaker-1.0.0.jar` in `mods/` with Fabric API.
 - N: targeted lightning. V: lightning storm. M: Bifrost menu (dimension and coordinates). R: ground smash (breaks blocks).
 - H: weapons circle you / come back. Y: attack the announced target.
 - K: call your dropped weapons back.
+- J: lightning blast at the nearest enemies. M menu: click the map to travel.
 - Unworthy players are redeemed by an Ender Dragon kill or a new Hero of the Village.
 - `/locate structure stormbreaker:mjolnir_site`: Mjolnir, liftable only if you have not killed villagers or peaceful mobs.
 - Getting either weapon for the first time also gives enchanted Thor armor.

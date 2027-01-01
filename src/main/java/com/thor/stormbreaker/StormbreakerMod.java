@@ -3,6 +3,7 @@ package com.thor.stormbreaker;
 import com.thor.stormbreaker.network.AbilityPayload;
 import com.thor.stormbreaker.network.BifrostPayload;
 import com.thor.stormbreaker.power.ThorAbilities;
+import com.thor.stormbreaker.power.ThorAura;
 import com.thor.stormbreaker.power.ThorCall;
 import com.thor.stormbreaker.power.ThorGroundSmash;
 import com.thor.stormbreaker.power.ThorGuard;
@@ -40,6 +41,7 @@ public class StormbreakerMod implements ModInitializer {
         ThorGroundSmash.register();
         ThorGuard.register();
         ThorCall.register();
+        ThorAura.register();
         ThorWorthiness.register();
         ThorProgression.register();
     }

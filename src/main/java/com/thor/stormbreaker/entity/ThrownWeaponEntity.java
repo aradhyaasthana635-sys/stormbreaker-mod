@@ -1,5 +1,6 @@
 package com.thor.stormbreaker.entity;
 
+import com.thor.stormbreaker.power.ThorAura;
 import com.thor.stormbreaker.power.ThorLightning;
 import com.thor.stormbreaker.power.ThorPowers;
 import com.thor.stormbreaker.registry.ModEntities;
@@ -50,6 +51,7 @@ public class ThrownWeaponEntity extends Entity {
     private Vec3 direction = Vec3.ZERO;
     private boolean guard;
     private boolean harmless;
+    private boolean summoned;
     private double orbitAngle;
     private int flightTicks;
     private int hits;
@@ -183,6 +185,12 @@ public class ThrownWeaponEntity extends Entity {
         }
     }
 
+    /** Called from the ground: fly home, then greet the owner with lightning. */
+    public void summon() {
+        recall();
+        this.summoned = true;
+    }
+
     private void guardTick(ServerLevel level, ServerPlayer owner) {
         if (!isAttacking() || guardTarget.level() != level || guardTarget.distanceTo(owner) > 40.0F) {
             guardTarget = null;
@@ -229,6 +237,10 @@ public class ThrownWeaponEntity extends Entity {
 
     private void giveBack(ServerLevel level, ServerPlayer owner) {
         ItemStack stack = getItem().copy();
+        if (summoned) {
+            ThorLightning.visual(level, owner.position());
+            ThorAura.start(owner, 100);
+        }
         if (owner.getInventory().getItem(returnSlot).isEmpty()) {
             owner.getInventory().setItem(returnSlot, stack);
         } else if (!owner.getInventory().add(stack)) {

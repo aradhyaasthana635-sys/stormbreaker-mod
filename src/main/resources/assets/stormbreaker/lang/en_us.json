@@ -26,5 +26,7 @@
   "message.stormbreaker.need_weapon": "Hold Mjolnir or Stormbreaker to use this power.",
   "key.stormbreaker.call": "Call Dropped Weapon",
   "message.stormbreaker.no_answer": "No dropped weapon of yours is close enough to answer.",
-  "message.stormbreaker.redeemed": "Your deeds have made you worthy again."
+  "message.stormbreaker.redeemed": "Your deeds have made you worthy again.",
+  "key.stormbreaker.blast": "Lightning Blast",
+  "message.stormbreaker.no_enemy": "No enemy within 20 blocks."
 }

@@ -35,6 +35,8 @@ public class StormbreakerClient implements ClientModInitializer {
 
         KeyMapping call = key("call", GLFW.GLFW_KEY_K, category);
 
+        KeyMapping blast = key("blast", GLFW.GLFW_KEY_J, category);
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             send(lightning, AbilityPayload.TARGETED_LIGHTNING);
             send(ring, AbilityPayload.LIGHTNING_RING);
@@ -48,6 +50,7 @@ public class StormbreakerClient implements ClientModInitializer {
             send(guard, AbilityPayload.GUARD_TOGGLE);
             send(attack, AbilityPayload.GUARD_ATTACK);
             send(call, AbilityPayload.CALL);
+            send(blast, AbilityPayload.BLAST);
         });
     }
 

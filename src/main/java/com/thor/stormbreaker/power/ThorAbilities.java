@@ -81,6 +81,11 @@ public final class ThorAbilities {
                     ThorGroundSmash.start(player);
                 }
             }
+            case AbilityPayload.BLAST -> {
+                if (ready(player, ability, 60)) {
+                    ThorMoves.blast(player);
+                }
+            }
             default -> {
             }
         }
@@ -166,6 +171,8 @@ public final class ThorAbilities {
             player.teleportTo(destination.x, destination.y, destination.z);
             player.resetFallDistance();
             beam(level, destination);
+            ThorLightning.visual(level, player.position());
+            ThorAura.start(player, 100);
             thunder(level, start);
             thunder(level, destination);
             return;
@@ -236,6 +243,8 @@ public final class ThorAbilities {
             player.onUpdateAbilities();
         }
         beam(to, player.position());
+        ThorLightning.visual(to, player.position());
+        ThorAura.start(player, 100);
         thunder(to, player.position());
     }
 

@@ -14,6 +14,7 @@ public record AbilityPayload(int ability) implements CustomPacketPayload {
     public static final int GUARD_TOGGLE = 4;
     public static final int GUARD_ATTACK = 5;
     public static final int CALL = 6;
+    public static final int BLAST = 7;
 
     public static final CustomPacketPayload.Type<AbilityPayload> TYPE =
             new CustomPacketPayload.Type<>(StormbreakerMod.id("ability"));

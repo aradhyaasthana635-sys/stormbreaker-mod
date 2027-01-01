@@ -67,12 +67,14 @@ public final class ThorCall {
                 ThrownWeaponEntity weapon = new ThrownWeaponEntity(here, player, stack,
                         player.getInventory().getSelectedSlot(), false);
                 weapon.setPos(item.getX(), item.getY() + 0.5, item.getZ());
-                weapon.recall();
+                weapon.summon();
                 item.discard();
                 here.addFreshEntity(weapon);
             } else {
                 // Too far to animate, so it goes straight into the inventory.
                 item.discard();
+                ThorLightning.visual(here, player.position());
+                ThorAura.start(player, 100);
                 if (!player.getInventory().add(stack)) {
                     player.drop(stack, false);
                 }
