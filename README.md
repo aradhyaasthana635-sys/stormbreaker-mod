@@ -9,7 +9,8 @@ The artifact is a zip. Put `stormbreaker-1.0.0.jar` in `mods/` with Fabric API.
 - Chest: Uru Axe, Uru, and materials. The meteor holds Blocks of Uru (needs a diamond pickaxe).
 - Stormbreaker: netherite ingots, Nether Star, Breeze Rods, Mace (center), Uru Axe. You also receive Mjolnir once.
 - Right-click: throw. Sneak + right-click: piercing throw. (Aiming at a log strips it instead.)
-- L: targeted lightning. V: lightning ring. B: Bifrost. L is also vanilla's Advancements key, so rebind one in Controls.
+- N: targeted lightning. V: lightning storm. M: Bifrost. C: ground smash.
+- Getting either weapon for the first time also gives enchanted Thor armor.
 - Flight: double-tap jump. To smash, double-tap jump again to stop flying, then hit a target while falling.
 - Armor is crafted from Uru in the usual armor shapes; the helmet adds two feathers.
 - Fire and lightning immunity needs the full set.

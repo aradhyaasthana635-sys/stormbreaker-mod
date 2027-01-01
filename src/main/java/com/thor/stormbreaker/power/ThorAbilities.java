@@ -47,6 +47,11 @@ public final class ThorAbilities {
                     bifrost(player);
                 }
             }
+            case AbilityPayload.GROUND_SMASH -> {
+                if (ready(player, ability, 60)) {
+                    ThorGroundSmash.start(player);
+                }
+            }
             default -> {
             }
         }
@@ -87,12 +92,15 @@ public final class ThorAbilities {
 
     private static void lightningRing(ServerPlayer player) {
         ServerLevel level = (ServerLevel) player.level();
-        int bolts = 12;
-        double radius = 6.0;
-        for (int i = 0; i < bolts; i++) {
-            double angle = Math.PI * 2.0 * i / bolts;
-            Vec3 pos = player.position().add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
-            ThorLightning.strike(level, pos, player);
+        // Three rings: 8, 16 and 24 bolts, reaching 18 blocks out.
+        for (int ring = 1; ring <= 3; ring++) {
+            int bolts = ring * 8;
+            double radius = ring * 6.0;
+            for (int i = 0; i < bolts; i++) {
+                double angle = Math.PI * 2.0 * i / bolts;
+                Vec3 pos = player.position().add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
+                ThorLightning.strike(level, pos, player);
+            }
         }
     }
 

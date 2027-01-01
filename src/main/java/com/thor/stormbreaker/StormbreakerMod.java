@@ -2,6 +2,7 @@ package com.thor.stormbreaker;
 
 import com.thor.stormbreaker.network.AbilityPayload;
 import com.thor.stormbreaker.power.ThorAbilities;
+import com.thor.stormbreaker.power.ThorGroundSmash;
 import com.thor.stormbreaker.power.ThorPowers;
 import com.thor.stormbreaker.progression.ThorProgression;
 import com.thor.stormbreaker.registry.ModEntities;
@@ -28,6 +29,7 @@ public class StormbreakerMod implements ModInitializer {
                 (payload, context) -> ThorAbilities.use(context.player(), payload.ability()));
 
         ThorPowers.register();
+        ThorGroundSmash.register();
         ThorProgression.register();
     }
 }
