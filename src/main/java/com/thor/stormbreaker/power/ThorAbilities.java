@@ -33,7 +33,21 @@ public final class ThorAbilities {
     }
 
     public static void use(ServerPlayer player, int ability) {
-        if (!player.isAlive() || player.isSpectator() || !ThorPowers.isHoldingWeapon(player)) {
+        if (!player.isAlive() || player.isSpectator()) {
+            return;
+        }
+        // The weapons are out of your hands while circling, so these two need no held weapon.
+        if (ability == AbilityPayload.GUARD_TOGGLE) {
+            if (ready(player, ability, 10)) {
+                ThorGuard.toggle(player);
+            }
+            return;
+        }
+        if (ability == AbilityPayload.GUARD_ATTACK) {
+            ThorGuard.attack(player);
+            return;
+        }
+        if (!ThorPowers.isHoldingWeapon(player)) {
             return;
         }
         switch (ability) {

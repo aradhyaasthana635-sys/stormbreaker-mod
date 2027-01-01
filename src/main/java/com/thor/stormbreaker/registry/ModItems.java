@@ -1,6 +1,7 @@
 package com.thor.stormbreaker.registry;
 
 import com.thor.stormbreaker.StormbreakerMod;
+import com.thor.stormbreaker.block.MjolnirRestBlock;
 import com.thor.stormbreaker.item.MjolnirItem;
 import com.thor.stormbreaker.item.StormbreakerItem;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -25,6 +26,12 @@ import java.util.function.Function;
 
 public final class ModItems {
     public static final Block URU_BLOCK = registerBlock("uru_block");
+
+    public static final Block MJOLNIR_REST = registerMjolnirRest();
+
+    public static final Item MJOLNIR_REST_ITEM = register("mjolnir_rest",
+            properties -> new BlockItem(MJOLNIR_REST, properties),
+            new Item.Properties().useBlockDescriptionPrefix().fireResistant().rarity(Rarity.EPIC));
 
     public static final Item URU = register("uru", Item::new,
             new Item.Properties().fireResistant().rarity(Rarity.RARE));
@@ -83,11 +90,22 @@ public final class ModItems {
         return Registry.register(BuiltInRegistries.BLOCK, key, block);
     }
 
+    private static Block registerMjolnirRest() {
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, StormbreakerMod.id("mjolnir_rest"));
+        Block block = new MjolnirRestBlock(BlockBehaviour.Properties.of()
+                .setId(key)
+                .strength(-1.0F, 3600000.0F)
+                .sound(SoundType.METAL)
+                .noOcclusion());
+        return Registry.register(BuiltInRegistries.BLOCK, key, block);
+    }
+
     public static void register() {
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> {
             entries.accept(STORMBREAKER);
             entries.accept(MJOLNIR);
             entries.accept(URU_AXE);
+            entries.accept(MJOLNIR_REST_ITEM);
             entries.accept(THOR_HELMET);
             entries.accept(THOR_CHESTPLATE);
             entries.accept(THOR_LEGGINGS);

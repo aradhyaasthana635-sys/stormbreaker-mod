@@ -4,8 +4,10 @@ import com.thor.stormbreaker.network.AbilityPayload;
 import com.thor.stormbreaker.network.BifrostPayload;
 import com.thor.stormbreaker.power.ThorAbilities;
 import com.thor.stormbreaker.power.ThorGroundSmash;
+import com.thor.stormbreaker.power.ThorGuard;
 import com.thor.stormbreaker.power.ThorPowers;
 import com.thor.stormbreaker.progression.ThorProgression;
+import com.thor.stormbreaker.progression.ThorWorthiness;
 import com.thor.stormbreaker.registry.ModEntities;
 import com.thor.stormbreaker.registry.ModItems;
 import net.fabricmc.api.ModInitializer;
@@ -35,6 +37,8 @@ public class StormbreakerMod implements ModInitializer {
 
         ThorPowers.register();
         ThorGroundSmash.register();
+        ThorGuard.register();
+        ThorWorthiness.register();
         ThorProgression.register();
     }
 }

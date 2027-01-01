@@ -48,6 +48,12 @@ public class ThrownWeaponEntity extends Entity {
     private boolean returning;
     private double travelled;
     private Vec3 direction = Vec3.ZERO;
+    private boolean guard;
+    private boolean harmless;
+    private double orbitAngle;
+    private int flightTicks;
+    private int hits;
+    private LivingEntity guardTarget;
 
     public ThrownWeaponEntity(EntityType<? extends ThrownWeaponEntity> type, Level level) {
         super(type, level);
@@ -81,11 +87,19 @@ public class ThrownWeaponEntity extends Entity {
             return;
         }
         ServerPlayer owner = findOwner(level);
-        if (owner == null || !owner.isAlive() || owner.level() != level || this.tickCount > 200) {
+        if (owner == null || !owner.isAlive()) {
             dropAsItem(level);
             return;
         }
+        if (owner.level() != level || (!guard && ++flightTicks > 200)) {
+            giveBack((ServerLevel) owner.level(), owner);
+            return;
+        }
         ThorPowers.keepFlight(owner);
+        if (guard) {
+            guardTick(level, owner);
+            return;
+        }
 
         Vec3 from = this.position();
         Vec3 to;
@@ -111,7 +125,9 @@ public class ThrownWeaponEntity extends Entity {
             }
         }
 
-        hitAlong(level, owner, from, to);
+        if (!harmless) {
+            hitAlong(level, owner, from, to);
+        }
         this.setPos(to.x, to.y, to.z);
     }
 
@@ -135,6 +151,59 @@ public class ThrownWeaponEntity extends Entity {
             if (!piercing) {
                 returning = true;
                 break;
+            }
+        }
+    }
+
+    public void startGuard(double angle) {
+        this.guard = true;
+        this.orbitAngle = angle;
+    }
+
+    public void setGuardTarget(LivingEntity target) {
+        this.guardTarget = target;
+    }
+
+    public boolean isAttacking() {
+        return guardTarget != null && guardTarget.isAlive() && !guardTarget.isRemoved();
+    }
+
+    /** Stops circling or attacking and flies home without hitting anything. */
+    public void recall() {
+        this.guard = false;
+        this.guardTarget = null;
+        this.returning = true;
+        this.harmless = true;
+        this.flightTicks = 0;
+    }
+
+    public void returnNow(ServerPlayer owner) {
+        if (!isRemoved()) {
+            giveBack((ServerLevel) owner.level(), owner);
+        }
+    }
+
+    private void guardTick(ServerLevel level, ServerPlayer owner) {
+        if (!isAttacking() || guardTarget.level() != level || guardTarget.distanceTo(owner) > 40.0F) {
+            guardTarget = null;
+        }
+        orbitAngle += 0.12;
+        Vec3 goal = guardTarget != null
+                ? guardTarget.position().add(0.0, guardTarget.getBbHeight() * 0.6, 0.0)
+                : owner.position().add(Math.cos(orbitAngle) * 2.5, 1.2, Math.sin(orbitAngle) * 2.5);
+        Vec3 offset = goal.subtract(position());
+        Vec3 next = offset.length() <= SPEED ? goal : position().add(offset.normalize().scale(SPEED));
+        setPos(next.x, next.y, next.z);
+        setYRot((float) Math.toDegrees(-orbitAngle));
+
+        if (guardTarget != null && tickCount % 10 == 0 && position().distanceTo(goal) < 1.5) {
+            guardTarget.invulnerableTime = 0;
+            DamageSource source = level.damageSources().thrown(this, owner);
+            guardTarget.hurtServer(level, source,
+                    EnchantmentHelper.modifyDamage(level, getItem(), guardTarget, source, DAMAGE));
+            if (++hits % 3 == 0) {
+                guardTarget.invulnerableTime = 0;
+                ThorLightning.strike(level, guardTarget.position(), owner);
             }
         }
     }
@@ -191,6 +260,7 @@ public class ThrownWeaponEntity extends Entity {
         this.ownerId = input.getStringOr("Owner", "");
         this.returnSlot = input.getIntOr("Slot", 0);
         this.returning = true;
+        this.harmless = true;
     }
 
     @Override

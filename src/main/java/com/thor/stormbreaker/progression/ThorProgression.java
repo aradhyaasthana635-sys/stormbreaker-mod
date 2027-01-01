@@ -38,7 +38,8 @@ public final class ThorProgression {
                 return;
             }
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                if (!player.getAttachedOrElse(MJOLNIR_GRANTED, false) && hasStormbreaker(player)) {
+                if (!player.getAttachedOrElse(MJOLNIR_GRANTED, false) && ThorWorthiness.isWorthy(player)
+                        && hasStormbreaker(player)) {
                     grant(player);
                 }
                 if (!player.getAttachedOrElse(ARMOR_GRANTED, false) && hasWeapon(player)) {

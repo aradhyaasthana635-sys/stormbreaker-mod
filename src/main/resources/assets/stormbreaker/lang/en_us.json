@@ -15,5 +15,12 @@
   "key.stormbreaker.bifrost": "Bifrost Menu",
   "message.stormbreaker.no_landing": "The Bifrost found no safe ground. Try typing a Y value.",
   "key.stormbreaker.smash": "Ground Smash",
-  "message.stormbreaker.worthy": "You are worthy. Mjolnir has answered."
+  "message.stormbreaker.worthy": "You are worthy. Mjolnir has answered.",
+  "key.stormbreaker.guard": "Send or Recall Weapons",
+  "key.stormbreaker.attack": "Confirm Attack",
+  "block.stormbreaker.mjolnir_rest": "Resting Mjolnir",
+  "message.stormbreaker.recalled": "Weapons recalled.",
+  "message.stormbreaker.attack": "%s is near. Press Y to attack.",
+  "message.stormbreaker.unworthy": "You have harmed the innocent. You are no longer worthy.",
+  "message.stormbreaker.cannot_lift": "You are not worthy. Mjolnir will not move."
 }

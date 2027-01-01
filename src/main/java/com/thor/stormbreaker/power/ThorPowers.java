@@ -89,7 +89,7 @@ public final class ThorPowers {
         WEAPON_IN_AIR_UNTIL.put(player.getUUID(), now(player) + 2);
     }
 
-    private static boolean recentlyCast(ServerPlayer player) {
+    public static boolean recentlyCast(ServerPlayer player) {
         return CASTER_SAFE_UNTIL.getOrDefault(player.getUUID(), 0) > now(player);
     }
 
