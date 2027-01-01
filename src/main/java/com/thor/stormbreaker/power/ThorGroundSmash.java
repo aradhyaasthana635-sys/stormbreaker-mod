@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -105,6 +106,8 @@ public final class ThorGroundSmash {
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 2.0F, 0.8F);
+        // Breaks blocks. The explosion's own source is never hurt by it.
+        level.explode(player, player.getX(), player.getY(), player.getZ(), 7.0F, Level.ExplosionInteraction.TNT);
         ThorLightning.strike(level, player.position(), player);
     }
 

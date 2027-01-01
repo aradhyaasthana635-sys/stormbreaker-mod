@@ -7,6 +7,7 @@ import com.thor.stormbreaker.registry.ModItems;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -16,18 +17,20 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
 /**
  * The first time a player obtains Stormbreaker, they are also given Mjolnir.
- * The first time they obtain either weapon, they are given Thor's enchanted armor.
+ * Whenever they newly obtain either weapon, they are given any missing Thor armor.
  */
 public final class ThorProgression {
     private static final AttachmentType<Boolean> MJOLNIR_GRANTED = AttachmentRegistry.create(
             StormbreakerMod.id("mjolnir_granted"),
             builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 
-    private static final AttachmentType<Boolean> ARMOR_GRANTED = AttachmentRegistry.create(
-            StormbreakerMod.id("armor_granted"),
-            builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+    private static final Set<UUID> HAD_WEAPON = new HashSet<>();
 
     private ThorProgression() {
     }
@@ -42,11 +45,15 @@ public final class ThorProgression {
                         && hasStormbreaker(player)) {
                     grant(player);
                 }
-                if (!player.getAttachedOrElse(ARMOR_GRANTED, false) && hasWeapon(player)) {
+                if (!hasWeapon(player)) {
+                    HAD_WEAPON.remove(player.getUUID());
+                } else if (HAD_WEAPON.add(player.getUUID())) {
                     grantArmor(player);
                 }
             }
         });
+        ServerPlayConnectionEvents.DISCONNECT.register(
+                (handler, server) -> HAD_WEAPON.remove(handler.player.getUUID()));
     }
 
     private static boolean hasStormbreaker(ServerPlayer player) {
@@ -68,8 +75,6 @@ public final class ThorProgression {
     }
 
     private static void grantArmor(ServerPlayer player) {
-        player.setAttached(ARMOR_GRANTED, true);
-
         ItemStack helmet = new ItemStack(ModItems.THOR_HELMET);
         enchant(player, helmet, Enchantments.RESPIRATION, 3);
         enchant(player, helmet, Enchantments.AQUA_AFFINITY, 1);
@@ -96,16 +101,24 @@ public final class ThorProgression {
                 .getOrThrow(key), level);
     }
 
-    /** Adds the enchantments every piece shares, then wears it or puts it in the inventory. */
+    /** Gives a missing piece with the shared enchantments, and wears it in place of other armor. */
     private static void equip(ServerPlayer player, EquipmentSlot slot, ItemStack stack) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (player.getInventory().getItem(i).is(stack.getItem())) {
+                return;
+            }
+        }
+        if (player.getItemBySlot(slot).is(stack.getItem())) {
+            return;
+        }
         enchant(player, stack, Enchantments.PROTECTION, 4);
         enchant(player, stack, Enchantments.THORNS, 3);
         enchant(player, stack, Enchantments.UNBREAKING, 3);
         enchant(player, stack, Enchantments.MENDING, 1);
-        if (player.getItemBySlot(slot).isEmpty()) {
-            player.setItemSlot(slot, stack);
-        } else if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
+        ItemStack old = player.getItemBySlot(slot).copy();
+        player.setItemSlot(slot, stack);
+        if (!old.isEmpty() && !player.getInventory().add(old)) {
+            player.drop(old, false);
         }
     }
 

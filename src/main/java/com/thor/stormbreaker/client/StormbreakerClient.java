@@ -24,9 +24,9 @@ public class StormbreakerClient implements ClientModInitializer {
                 ModItems.THOR_LEGGINGS, ModItems.THOR_BOOTS);
 
         KeyMapping.Category category = KeyMapping.Category.register(StormbreakerMod.id("main"));
-        KeyMapping lightning = key("lightning", GLFW.GLFW_KEY_N, category);
+        KeyMapping lightning = key("strike", GLFW.GLFW_KEY_N, category);
         KeyMapping ring = key("ring", GLFW.GLFW_KEY_V, category);
-        KeyMapping bifrost = key("bifrost", GLFW.GLFW_KEY_M, category);
+        KeyMapping bifrost = key("bifrost_menu", GLFW.GLFW_KEY_M, category);
 
         KeyMapping smash = key("smash", GLFW.GLFW_KEY_C, category);
 

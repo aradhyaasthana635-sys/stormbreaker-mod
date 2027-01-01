@@ -48,6 +48,7 @@ public final class ThorAbilities {
             return;
         }
         if (!ThorPowers.isHoldingWeapon(player)) {
+            needWeapon(player);
             return;
         }
         switch (ability) {
@@ -74,6 +75,10 @@ public final class ThorAbilities {
             default -> {
             }
         }
+    }
+
+    private static void needWeapon(ServerPlayer player) {
+        player.displayClientMessage(Component.translatable("message.stormbreaker.need_weapon"), true);
     }
 
     private static boolean ready(ServerPlayer player, int ability, int cooldown) {
@@ -152,7 +157,11 @@ public final class ThorAbilities {
 
     /** Teleports to coordinates picked in the Bifrost menu, in any of the three dimensions. */
     public static void travel(ServerPlayer player, BifrostPayload request) {
-        if (!player.isAlive() || player.isSpectator() || !ThorPowers.isHoldingWeapon(player)
+        if (player.isAlive() && !player.isSpectator() && !ThorPowers.isHoldingWeapon(player)) {
+            needWeapon(player);
+            return;
+        }
+        if (!player.isAlive() || player.isSpectator()
                 || !ready(player, AbilityPayload.BIFROST, 60)) {
             return;
         }
