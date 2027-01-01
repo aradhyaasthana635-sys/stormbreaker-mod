@@ -28,7 +28,7 @@ public class StormbreakerClient implements ClientModInitializer {
         KeyMapping ring = key("ring", GLFW.GLFW_KEY_V, category);
         KeyMapping bifrost = key("bifrost_menu", GLFW.GLFW_KEY_M, category);
 
-        KeyMapping smash = key("smash", GLFW.GLFW_KEY_C, category);
+        KeyMapping smash = key("slam", GLFW.GLFW_KEY_R, category);
 
         KeyMapping guard = key("guard", GLFW.GLFW_KEY_H, category);
         KeyMapping attack = key("attack", GLFW.GLFW_KEY_Y, category);

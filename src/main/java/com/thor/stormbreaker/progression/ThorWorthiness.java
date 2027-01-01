@@ -45,7 +45,7 @@ public final class ThorWorthiness {
         });
     }
 
-    private static boolean isPeaceful(LivingEntity entity) {
+    public static boolean isPeaceful(LivingEntity entity) {
         EntityType<?> type = entity.getType();
         MobCategory category = type.getCategory();
         return type == EntityType.VILLAGER || type == EntityType.WANDERING_TRADER

@@ -2,6 +2,7 @@ package com.thor.stormbreaker.power;
 
 import com.thor.stormbreaker.network.AbilityPayload;
 import com.thor.stormbreaker.network.BifrostPayload;
+import com.thor.stormbreaker.progression.ThorWorthiness;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -11,6 +12,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -116,6 +119,14 @@ public final class ThorAbilities {
 
     private static void lightningRing(ServerPlayer player) {
         ServerLevel level = (ServerLevel) player.level();
+        // Direct storm damage. Villagers and peaceful mobs are left out of it.
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(18.0, 8.0, 18.0),
+                entity -> entity != player && entity.isAlive() && !(entity instanceof ArmorStand)
+                        && !entity.isAlliedTo(player) && !ThorWorthiness.isPeaceful(entity)
+                        && (!(entity instanceof Player other) || player.canHarmPlayer(other)))) {
+            target.hurtServer(level, level.damageSources().playerAttack(player), 18.0F);
+        }
         // Three rings: 8, 16 and 24 bolts, reaching 18 blocks out.
         for (int ring = 1; ring <= 3; ring++) {
             int bolts = ring * 8;
