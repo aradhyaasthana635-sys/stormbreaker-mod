@@ -12,7 +12,6 @@
   "key.category.stormbreaker.main": "Stormbreaker",
   "key.stormbreaker.ring": "Lightning Ring",
   "message.stormbreaker.no_landing": "The Bifrost found no safe ground. Try typing a Y value.",
-  "key.stormbreaker.slam": "Ground Smash",
   "message.stormbreaker.worthy": "You are worthy. Mjolnir has answered.",
   "key.stormbreaker.guard": "Send or Recall Weapons",
   "key.stormbreaker.attack": "Confirm Attack",
@@ -28,5 +27,7 @@
   "message.stormbreaker.no_answer": "No dropped weapon of yours is close enough to answer.",
   "message.stormbreaker.redeemed": "Your deeds have made you worthy again.",
   "key.stormbreaker.blast": "Lightning Blast",
-  "message.stormbreaker.no_enemy": "No enemy within 20 blocks."
+  "message.stormbreaker.no_enemy": "No enemy within 20 blocks.",
+  "key.stormbreaker.ground_slam": "Ground Smash",
+  "key.stormbreaker.hunt": "Weapon Hunt"
 }

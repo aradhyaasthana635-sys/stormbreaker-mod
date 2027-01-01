@@ -9,7 +9,7 @@ The artifact is a zip. Put `stormbreaker-1.0.0.jar` in `mods/` with Fabric API.
 - Chest: Uru Axe, Uru, and materials. The meteor holds Blocks of Uru (needs a diamond pickaxe).
 - Stormbreaker: netherite ingots, Nether Star, Breeze Rods, Mace (center), Uru Axe. You also receive Mjolnir once.
 - Right-click: throw. Sneak + right-click: piercing throw. (Aiming at a log strips it instead.)
-- N: targeted lightning. V: lightning storm. M: Bifrost menu (dimension and coordinates). R: ground smash (breaks blocks).
+- N: targeted lightning. V: lightning storm. M: Bifrost menu (dimension and coordinates). C: ground smash with wind burst. B: weapons hunt everyone nearby.
 - H: weapons circle you / come back. Y: attack the announced target.
 - K: call your dropped weapons back.
 - J: lightning blast at the nearest enemies. M menu: click the map to travel.

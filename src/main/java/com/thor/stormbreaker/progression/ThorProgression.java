@@ -41,6 +41,7 @@ public final class ThorProgression {
                 return;
             }
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                addWindBurst(player);
                 if (!player.getAttachedOrElse(MJOLNIR_GRANTED, false) && ThorWorthiness.isWorthy(player)
                         && hasStormbreaker(player)) {
                     grant(player);
@@ -54,6 +55,15 @@ public final class ThorProgression {
         });
         ServerPlayConnectionEvents.DISCONNECT.register(
                 (handler, server) -> HAD_WEAPON.remove(handler.player.getUUID()));
+    }
+
+    private static void addWindBurst(ServerPlayer player) {
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (ThorPowers.isWeapon(stack)) {
+                enchant(player, stack, Enchantments.WIND_BURST, 3);
+            }
+        }
     }
 
     private static boolean hasStormbreaker(ServerPlayer player) {

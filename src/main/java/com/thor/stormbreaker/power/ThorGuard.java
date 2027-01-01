@@ -1,6 +1,7 @@
 package com.thor.stormbreaker.power;
 
 import com.thor.stormbreaker.entity.ThrownWeaponEntity;
+import com.thor.stormbreaker.progression.ThorWorthiness;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.chat.Component;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -41,6 +43,14 @@ public final class ThorGuard {
             return;
         }
 
+        List<ThrownWeaponEntity> weapons = takeWeapons(player);
+        if (!weapons.isEmpty()) {
+            GUARDS.put(player.getUUID(), weapons);
+        }
+    }
+
+    /** Pulls one of each weapon out of the inventory and starts it circling. */
+    private static List<ThrownWeaponEntity> takeWeapons(ServerPlayer player) {
         ServerLevel level = (ServerLevel) player.level();
         List<ThrownWeaponEntity> weapons = new ArrayList<>();
         List<ItemStack> taken = new ArrayList<>();
@@ -57,8 +67,36 @@ public final class ThorGuard {
             taken.add(copy);
             weapons.add(weapon);
         }
-        if (!weapons.isEmpty()) {
-            GUARDS.put(player.getUUID(), weapons);
+        return weapons;
+    }
+
+    /** B: the weapons strike everyone nearby one after another, then fly home. */
+    public static void hunt(ServerPlayer player) {
+        ServerLevel level = (ServerLevel) player.level();
+        List<LivingEntity> targets = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(24.0),
+                entity -> isTarget(player, entity) && !ThorWorthiness.isPeaceful(entity)));
+        if (targets.isEmpty()) {
+            player.displayClientMessage(Component.translatable("message.stormbreaker.no_enemy"), true);
+            return;
+        }
+        targets.sort(Comparator.comparingDouble(entity -> entity.distanceToSqr(player)));
+
+        List<ThrownWeaponEntity> weapons = GUARDS.remove(player.getUUID());
+        if (weapons != null) {
+            weapons.removeIf(ThrownWeaponEntity::isRemoved);
+        }
+        if (weapons == null || weapons.isEmpty()) {
+            weapons = takeWeapons(player);
+        }
+        SUGGESTED.remove(player.getUUID());
+        for (int i = 0; i < weapons.size(); i++) {
+            // The second weapon works from the far end, so the two close in on each other.
+            List<LivingEntity> order = new ArrayList<>(targets);
+            if (i % 2 == 1) {
+                Collections.reverse(order);
+            }
+            weapons.get(i).startHunt(order);
         }
     }
 

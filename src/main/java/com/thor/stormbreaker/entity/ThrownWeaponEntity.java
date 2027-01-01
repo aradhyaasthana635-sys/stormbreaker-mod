@@ -4,6 +4,7 @@ import com.thor.stormbreaker.power.ThorAura;
 import com.thor.stormbreaker.power.ThorLightning;
 import com.thor.stormbreaker.power.ThorPowers;
 import com.thor.stormbreaker.registry.ModEntities;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -28,8 +29,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -52,6 +55,8 @@ public class ThrownWeaponEntity extends Entity {
     private boolean guard;
     private boolean harmless;
     private boolean summoned;
+    private boolean hunting;
+    private final Deque<LivingEntity> quarry = new ArrayDeque<>();
     private double orbitAngle;
     private int flightTicks;
     private int hits;
@@ -93,11 +98,15 @@ public class ThrownWeaponEntity extends Entity {
             dropAsItem(level);
             return;
         }
-        if (owner.level() != level || (!guard && ++flightTicks > 200)) {
+        if (owner.level() != level || (!guard && ++flightTicks > (hunting ? 400 : 200))) {
             giveBack((ServerLevel) owner.level(), owner);
             return;
         }
         ThorPowers.keepFlight(owner);
+        if (hunting) {
+            huntTick(level, owner);
+            return;
+        }
         if (guard) {
             guardTick(level, owner);
             return;
@@ -174,6 +183,8 @@ public class ThrownWeaponEntity extends Entity {
     public void recall() {
         this.guard = false;
         this.guardTarget = null;
+        this.hunting = false;
+        this.quarry.clear();
         this.returning = true;
         this.harmless = true;
         this.flightTicks = 0;
@@ -189,6 +200,44 @@ public class ThrownWeaponEntity extends Entity {
     public void summon() {
         recall();
         this.summoned = true;
+    }
+
+    public void startHunt(List<LivingEntity> targets) {
+        this.guard = false;
+        this.guardTarget = null;
+        this.returning = false;
+        this.hunting = true;
+        this.flightTicks = 0;
+        this.quarry.clear();
+        this.quarry.addAll(targets);
+    }
+
+    private void huntTick(ServerLevel level, ServerPlayer owner) {
+        while (!quarry.isEmpty() && (!quarry.peek().isAlive() || quarry.peek().isRemoved()
+                || quarry.peek().level() != level || quarry.peek().distanceTo(owner) > 32.0F)) {
+            quarry.poll();
+        }
+        LivingEntity target = quarry.peek();
+        if (target == null) {
+            recall();
+            return;
+        }
+        Vec3 from = position();
+        Vec3 goal = target.position().add(0.0, target.getBbHeight() * 0.6, 0.0);
+        Vec3 offset = goal.subtract(from);
+        boolean arrived = offset.length() <= 3.0;
+        Vec3 next = arrived ? goal : from.add(offset.normalize().scale(3.0));
+        setPos(next.x, next.y, next.z);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, next.x, next.y, next.z, 8, 0.2, 0.2, 0.2, 0.05);
+        if (arrived) {
+            quarry.poll();
+            target.invulnerableTime = 0;
+            DamageSource source = level.damageSources().thrown(this, owner);
+            target.hurtServer(level, source,
+                    EnchantmentHelper.modifyDamage(level, getItem(), target, source, 18.0F));
+            target.invulnerableTime = 0;
+            ThorLightning.strike(level, target.position(), owner);
+        }
     }
 
     private void guardTick(ServerLevel level, ServerPlayer owner) {

@@ -4,6 +4,7 @@ import com.thor.stormbreaker.registry.ModItems;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.util.TriState;
@@ -12,10 +13,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -36,6 +39,19 @@ public final class ThorPowers {
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(ThorPowers::tick);
+
+        // A Stormbreaker smash knocks the shield down before the damage lands.
+        AttackEntityCallback.EVENT.register((attacker, level, hand, entity, hit) -> {
+            if (attacker instanceof ServerPlayer player && player.getMainHandItem().is(ModItems.STORMBREAKER)
+                    && player.fallDistance > 1.5 && entity instanceof LivingEntity target && target.isBlocking()) {
+                ItemStack shield = target.getUseItem().copy();
+                target.stopUsingItem();
+                if (target instanceof ServerPlayer blocked) {
+                    blocked.getCooldowns().addCooldown(shield, 100);
+                }
+            }
+            return InteractionResult.PASS;
+        });
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
                 !(entity instanceof ServerPlayer player && isImmune(player, source)));

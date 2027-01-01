@@ -80,6 +80,7 @@ public final class ThorGroundSmash {
                 push(player, -2.5);
             } else if (smash.ticks > smash.leapTicks + 2 && player.onGround()) {
                 impact(player, smash.highest - player.getY());
+                windBurst((ServerLevel) player.level(), player);
                 iterator.remove();
             }
         }
@@ -114,6 +115,15 @@ public final class ThorGroundSmash {
             ThorLightning.strike(level,
                     player.position().add(Math.cos(angle) * 6.0, 0.0, Math.sin(angle) * 6.0), player);
         }
+    }
+
+    private static void windBurst(ServerLevel level, ServerPlayer player) {
+        level.sendParticles(ParticleTypes.GUST_EMITTER_LARGE, player.getX(), player.getY() + 0.5, player.getZ(),
+                1, 0.0, 0.0, 0.0, 0.0);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.WIND_CHARGE_BURST, SoundSource.PLAYERS, 2.0F, 1.0F);
+        push(player, 1.4);
+        player.resetFallDistance();
     }
 
     private static boolean canHit(ServerPlayer player, LivingEntity entity) {

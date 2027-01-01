@@ -2,6 +2,7 @@ package com.thor.stormbreaker.item;
 
 import com.thor.stormbreaker.entity.ThrownWeaponEntity;
 import com.thor.stormbreaker.power.ThorLightning;
+import com.thor.stormbreaker.registry.ModItems;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -9,6 +10,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -70,6 +73,10 @@ public final class WeaponMechanics {
         }
         if (canSmash(attacker)) {
             smashImpact(level, target, attacker);
+            if (attacker.getWeaponItem().is(ModItems.STORMBREAKER)) {
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 6));
+                target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 1));
+            }
         }
         if (attacker instanceof ServerPlayer player) {
             // Melee grants invulnerability frames which would otherwise swallow the bolt.
