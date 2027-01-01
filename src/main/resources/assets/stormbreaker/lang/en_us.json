@@ -29,5 +29,15 @@
   "key.stormbreaker.blast": "Lightning Blast",
   "message.stormbreaker.no_enemy": "No enemy within 20 blocks.",
   "key.stormbreaker.ground_slam": "Ground Smash",
-  "key.stormbreaker.hunt": "Weapon Hunt"
+  "key.stormbreaker.hunt": "Weapon Hunt",
+  "key.stormbreaker.god_blast": "God Blast",
+  "key.stormbreaker.thunderstorm": "Thunderstorm",
+  "key.stormbreaker.awaken": "Awaken",
+  "key.stormbreaker.shield": "Spin Shield",
+  "message.stormbreaker.charging": "Charging God Blast: %s%%",
+  "item.stormbreaker.titan_beacon": "Titan Beacon",
+  "entity.stormbreaker.thanos": "Thanos",
+  "message.stormbreaker.thanos_dead": "Thanos has fallen!",
+  "death.attack.stormbreaker.god_blast": "%1$s was struck down by a God Blast",
+  "death.attack.stormbreaker.god_blast.player": "%1$s was struck down by %2$s's God Blast"
 }

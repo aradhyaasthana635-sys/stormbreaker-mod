@@ -4,6 +4,7 @@ import com.thor.stormbreaker.StormbreakerMod;
 import com.thor.stormbreaker.block.MjolnirRestBlock;
 import com.thor.stormbreaker.item.MjolnirItem;
 import com.thor.stormbreaker.item.StormbreakerItem;
+import com.thor.stormbreaker.item.TitanBeaconItem;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -32,6 +33,9 @@ public final class ModItems {
     public static final Item MJOLNIR_REST_ITEM = register("mjolnir_rest",
             properties -> new BlockItem(MJOLNIR_REST, properties),
             new Item.Properties().useBlockDescriptionPrefix().fireResistant().rarity(Rarity.EPIC));
+
+    public static final Item TITAN_BEACON = register("titan_beacon", TitanBeaconItem::new,
+            new Item.Properties().stacksTo(16).fireResistant().rarity(Rarity.EPIC));
 
     public static final Item URU = register("uru", Item::new,
             new Item.Properties().fireResistant().rarity(Rarity.RARE));
@@ -105,6 +109,7 @@ public final class ModItems {
             entries.accept(STORMBREAKER);
             entries.accept(MJOLNIR);
             entries.accept(URU_AXE);
+            entries.accept(TITAN_BEACON);
             entries.accept(MJOLNIR_REST_ITEM);
             entries.accept(THOR_HELMET);
             entries.accept(THOR_CHESTPLATE);

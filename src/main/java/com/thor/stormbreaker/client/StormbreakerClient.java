@@ -13,6 +13,10 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
 public class StormbreakerClient implements ClientModInitializer {
@@ -39,6 +43,13 @@ public class StormbreakerClient implements ClientModInitializer {
 
         KeyMapping hunt = key("hunt", GLFW.GLFW_KEY_B, category);
 
+        KeyMapping godBlast = key("god_blast", GLFW.GLFW_KEY_Z, category);
+        KeyMapping thunderstorm = key("thunderstorm", GLFW.GLFW_KEY_U, category);
+        KeyMapping awaken = key("awaken", GLFW.GLFW_KEY_I, category);
+        KeyMapping shield = key("shield", GLFW.GLFW_KEY_O, category);
+        boolean[] charging = {false};
+        ThorHud.register();
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             send(lightning, AbilityPayload.TARGETED_LIGHTNING);
             send(ring, AbilityPayload.LIGHTNING_RING);
@@ -54,7 +65,35 @@ public class StormbreakerClient implements ClientModInitializer {
             send(call, AbilityPayload.CALL);
             send(blast, AbilityPayload.BLAST);
             send(hunt, AbilityPayload.HUNT);
+            send(thunderstorm, AbilityPayload.THUNDERSTORM);
+            send(awaken, AbilityPayload.AWAKEN);
+            send(shield, AbilityPayload.SHIELD);
+            // Hold to charge, let go to fire.
+            while (godBlast.consumeClick()) {
+                // Presses are read from isDown below.
+            }
+            if (godBlast.isDown() != charging[0] && ClientPlayNetworking.canSend(AbilityPayload.TYPE)) {
+                charging[0] = godBlast.isDown();
+                ClientPlayNetworking.send(new AbilityPayload(
+                        charging[0] ? AbilityPayload.CHARGE_START : AbilityPayload.CHARGE_RELEASE));
+            }
+            awakenedEyes(client);
         });
+    }
+
+    /** Glowing eyes on your own player, only while the camera is outside your head. */
+    private static void awakenedEyes(Minecraft client) {
+        if (client.player == null || client.level == null || client.options.getCameraType().isFirstPerson()
+                || !client.player.hasEffect(MobEffects.GLOWING)) {
+            return;
+        }
+        Vec3 look = client.player.getLookAngle();
+        Vec3 side = new Vec3(-look.z, 0.0, look.x).normalize().scale(0.13);
+        Vec3 front = client.player.getEyePosition().add(look.scale(0.32));
+        DustParticleOptions glow = new DustParticleOptions(0x80E8FF, 0.35F);
+        for (Vec3 eye : new Vec3[]{front.add(side), front.subtract(side)}) {
+            client.level.addParticle(glow, eye.x, eye.y, eye.z, 0.0, 0.0, 0.0);
+        }
     }
 
     private static KeyMapping key(String name, int code, KeyMapping.Category category) {

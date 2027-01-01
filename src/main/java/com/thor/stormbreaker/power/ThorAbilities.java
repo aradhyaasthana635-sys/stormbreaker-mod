@@ -2,6 +2,8 @@ package com.thor.stormbreaker.power;
 
 import com.thor.stormbreaker.network.AbilityPayload;
 import com.thor.stormbreaker.network.BifrostPayload;
+import com.thor.stormbreaker.network.CooldownPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import com.thor.stormbreaker.progression.ThorWorthiness;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -111,6 +113,9 @@ public final class ThorAbilities {
             return false;
         }
         COOLDOWNS.put(key, now + cooldown);
+        if (cooldown >= 20) {
+            ServerPlayNetworking.send(player, new CooldownPayload(ability, cooldown));
+        }
         return true;
     }
 

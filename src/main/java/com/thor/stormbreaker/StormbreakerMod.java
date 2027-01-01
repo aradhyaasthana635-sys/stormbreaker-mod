@@ -2,6 +2,7 @@ package com.thor.stormbreaker;
 
 import com.thor.stormbreaker.network.AbilityPayload;
 import com.thor.stormbreaker.network.BifrostPayload;
+import com.thor.stormbreaker.network.CooldownPayload;
 import com.thor.stormbreaker.power.ThorAbilities;
 import com.thor.stormbreaker.power.ThorAura;
 import com.thor.stormbreaker.power.ThorCall;
@@ -9,6 +10,8 @@ import com.thor.stormbreaker.power.ThorGroundSmash;
 import com.thor.stormbreaker.power.ThorGuard;
 import com.thor.stormbreaker.power.ThorPowers;
 import com.thor.stormbreaker.power.ThorStorm;
+import com.thor.stormbreaker.power.ThorUltimates;
+import com.thor.stormbreaker.boss.ThorBoss;
 import com.thor.stormbreaker.progression.ThorProgression;
 import com.thor.stormbreaker.progression.ThorWorthiness;
 import com.thor.stormbreaker.registry.ModEntities;
@@ -32,7 +35,12 @@ public class StormbreakerMod implements ModInitializer {
 
         PayloadTypeRegistry.playC2S().register(AbilityPayload.TYPE, AbilityPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(AbilityPayload.TYPE,
-                (payload, context) -> ThorAbilities.use(context.player(), payload.ability()));
+                (payload, context) -> {
+                    if (!ThorUltimates.use(context.player(), payload.ability())) {
+                        ThorAbilities.use(context.player(), payload.ability());
+                    }
+                });
+        PayloadTypeRegistry.playS2C().register(CooldownPayload.TYPE, CooldownPayload.CODEC);
 
         PayloadTypeRegistry.playC2S().register(BifrostPayload.TYPE, BifrostPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(BifrostPayload.TYPE,
@@ -44,6 +52,8 @@ public class StormbreakerMod implements ModInitializer {
         ThorCall.register();
         ThorAura.register();
         ThorStorm.register();
+        ThorUltimates.register();
+        ThorBoss.register();
         ThorWorthiness.register();
         ThorProgression.register();
     }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " U ",
+    "UEU",
+    " U "
+  ],
+  "key": {
+    "U": "stormbreaker:uru",
+    "E": "minecraft:ender_eye"
+  },
+  "result": {
+    "id": "stormbreaker:titan_beacon",
+    "count": 1
+  }
+}

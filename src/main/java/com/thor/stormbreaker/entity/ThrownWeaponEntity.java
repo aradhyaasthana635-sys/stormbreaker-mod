@@ -56,6 +56,8 @@ public class ThrownWeaponEntity extends Entity {
     private boolean harmless;
     private boolean summoned;
     private boolean hunting;
+    private boolean shielding;
+    private boolean spinInHand;
     private final Deque<LivingEntity> quarry = new ArrayDeque<>();
     private double orbitAngle;
     private int flightTicks;
@@ -98,11 +100,15 @@ public class ThrownWeaponEntity extends Entity {
             dropAsItem(level);
             return;
         }
-        if (owner.level() != level || (!guard && ++flightTicks > (hunting ? 400 : 200))) {
+        if (owner.level() != level || (!guard && !shielding && ++flightTicks > (hunting ? 400 : 200))) {
             giveBack((ServerLevel) owner.level(), owner);
             return;
         }
         ThorPowers.keepFlight(owner);
+        if (shielding) {
+            shieldTick(owner);
+            return;
+        }
         if (hunting) {
             huntTick(level, owner);
             return;
@@ -184,6 +190,7 @@ public class ThrownWeaponEntity extends Entity {
         this.guard = false;
         this.guardTarget = null;
         this.hunting = false;
+        this.shielding = false;
         this.quarry.clear();
         this.returning = true;
         this.harmless = true;
@@ -200,6 +207,25 @@ public class ThrownWeaponEntity extends Entity {
     public void summon() {
         recall();
         this.summoned = true;
+    }
+
+    /** Mjolnir spins in front of the owner; Stormbreaker circles around them. */
+    public void startShield(boolean inHand) {
+        this.shielding = true;
+        this.spinInHand = inHand;
+    }
+
+    private void shieldTick(ServerPlayer owner) {
+        Vec3 goal;
+        if (spinInHand) {
+            goal = owner.getEyePosition().add(owner.getLookAngle().scale(1.3)).add(0.0, -0.6, 0.0);
+            setYRot(owner.getYRot() + 90.0F);
+        } else {
+            orbitAngle += 0.55;
+            goal = owner.position().add(Math.cos(orbitAngle) * 1.8, 0.8, Math.sin(orbitAngle) * 1.8);
+            setYRot((float) Math.toDegrees(-orbitAngle));
+        }
+        setPos(goal.x, goal.y, goal.z);
     }
 
     public void startHunt(List<LivingEntity> targets) {
