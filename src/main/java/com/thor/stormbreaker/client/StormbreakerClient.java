@@ -3,6 +3,7 @@ package com.thor.stormbreaker.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.thor.stormbreaker.StormbreakerMod;
 import com.thor.stormbreaker.network.AbilityPayload;
+import com.thor.stormbreaker.network.BifrostPayload;
 import com.thor.stormbreaker.registry.ModEntities;
 import com.thor.stormbreaker.registry.ModItems;
 import net.fabricmc.api.ClientModInitializer;
@@ -32,7 +33,12 @@ public class StormbreakerClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             send(lightning, AbilityPayload.TARGETED_LIGHTNING);
             send(ring, AbilityPayload.LIGHTNING_RING);
-            send(bifrost, AbilityPayload.BIFROST);
+            while (bifrost.consumeClick()) {
+                if (client.screen == null && client.player != null
+                        && ClientPlayNetworking.canSend(BifrostPayload.TYPE)) {
+                    client.setScreen(new BifrostScreen());
+                }
+            }
             send(smash, AbilityPayload.GROUND_SMASH);
         });
     }

@@ -1,6 +1,7 @@
 package com.thor.stormbreaker;
 
 import com.thor.stormbreaker.network.AbilityPayload;
+import com.thor.stormbreaker.network.BifrostPayload;
 import com.thor.stormbreaker.power.ThorAbilities;
 import com.thor.stormbreaker.power.ThorGroundSmash;
 import com.thor.stormbreaker.power.ThorPowers;
@@ -27,6 +28,10 @@ public class StormbreakerMod implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(AbilityPayload.TYPE, AbilityPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(AbilityPayload.TYPE,
                 (payload, context) -> ThorAbilities.use(context.player(), payload.ability()));
+
+        PayloadTypeRegistry.playC2S().register(BifrostPayload.TYPE, BifrostPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(BifrostPayload.TYPE,
+                (payload, context) -> ThorAbilities.travel(context.player(), payload));
 
         ThorPowers.register();
         ThorGroundSmash.register();

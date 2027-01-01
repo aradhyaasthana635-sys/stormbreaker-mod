@@ -12,7 +12,8 @@
   "key.category.stormbreaker.main": "Stormbreaker",
   "key.stormbreaker.lightning": "Targeted Lightning",
   "key.stormbreaker.ring": "Lightning Ring",
-  "key.stormbreaker.bifrost": "Bifrost",
+  "key.stormbreaker.bifrost": "Bifrost Menu",
+  "message.stormbreaker.no_landing": "The Bifrost found no safe ground. Try typing a Y value.",
   "key.stormbreaker.smash": "Ground Smash",
   "message.stormbreaker.worthy": "You are worthy. Mjolnir has answered."
 }

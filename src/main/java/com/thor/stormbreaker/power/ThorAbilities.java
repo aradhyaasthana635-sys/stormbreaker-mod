@@ -1,15 +1,19 @@
 package com.thor.stormbreaker.power;
 
 import com.thor.stormbreaker.network.AbilityPayload;
+import com.thor.stormbreaker.network.BifrostPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -17,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /** The three keybind powers, validated on the server. */
@@ -129,6 +134,82 @@ public final class ThorAbilities {
             thunder(level, destination);
             return;
         }
+    }
+
+    /** Teleports to coordinates picked in the Bifrost menu, in any of the three dimensions. */
+    public static void travel(ServerPlayer player, BifrostPayload request) {
+        if (!player.isAlive() || player.isSpectator() || !ThorPowers.isHoldingWeapon(player)
+                || !ready(player, AbilityPayload.BIFROST, 60)) {
+            return;
+        }
+        ServerLevel from = (ServerLevel) player.level();
+        ServerLevel to = from.getServer().getLevel(switch (request.dimension()) {
+            case BifrostPayload.NETHER -> Level.NETHER;
+            case BifrostPayload.END -> Level.END;
+            default -> Level.OVERWORLD;
+        });
+        int x = Math.max(-29_000_000, Math.min(29_000_000, request.x()));
+        int z = Math.max(-29_000_000, Math.min(29_000_000, request.z()));
+        if (to == null) {
+            return;
+        }
+        // Loads (and if needed generates) the destination chunk.
+        to.getChunk(x >> 4, z >> 4);
+
+        int min = to.getMinY() + 1;
+        // Stay under the Nether roof unless a height was typed in.
+        int top = request.dimension() == BifrostPayload.NETHER ? 120 : to.getMaxY() - 1;
+        BlockPos spot = null;
+        if (request.autoY()) {
+            for (int y = top; y >= min && spot == null; y--) {
+                BlockPos pos = new BlockPos(x, y, z);
+                if (isFree(to, pos) && hasFloor(to, pos)) {
+                    spot = pos;
+                }
+            }
+        } else {
+            int wanted = Math.max(min, Math.min(to.getMaxY() - 1, request.y()));
+            for (int offset = 0; offset <= 64 && spot == null; offset++) {
+                BlockPos above = new BlockPos(x, wanted + offset, z);
+                BlockPos below = new BlockPos(x, wanted - offset, z);
+                if (isFree(to, above)) {
+                    spot = above;
+                } else if (below.getY() >= min && isFree(to, below)) {
+                    spot = below;
+                }
+            }
+        }
+        if (spot == null) {
+            player.displayClientMessage(Component.translatable("message.stormbreaker.no_landing"), false);
+            return;
+        }
+
+        Vec3 start = player.position();
+        beam(from, start);
+        thunder(from, start);
+        player.stopRiding();
+        player.teleportTo(to, x + 0.5, spot.getY(), z + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
+        player.resetFallDistance();
+        // Hover instead of dropping when there is nothing underneath.
+        if (!hasFloor(to, spot) && player.getAbilities().mayfly) {
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+        }
+        beam(to, player.position());
+        thunder(to, player.position());
+    }
+
+    private static boolean isFree(ServerLevel level, BlockPos pos) {
+        return isOpen(level, pos) && isOpen(level, pos.above());
+    }
+
+    private static boolean isOpen(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return !state.blocksMotion() && state.getFluidState().isEmpty();
+    }
+
+    private static boolean hasFloor(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos.below()).blocksMotion();
     }
 
     private static void beam(ServerLevel level, Vec3 base) {
