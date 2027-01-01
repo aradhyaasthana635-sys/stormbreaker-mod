@@ -23,5 +23,8 @@
   "message.stormbreaker.cannot_lift": "You are not worthy. Mjolnir will not move.",
   "key.stormbreaker.strike": "Targeted Lightning",
   "key.stormbreaker.bifrost_menu": "Bifrost Menu",
-  "message.stormbreaker.need_weapon": "Hold Mjolnir or Stormbreaker to use this power."
+  "message.stormbreaker.need_weapon": "Hold Mjolnir or Stormbreaker to use this power.",
+  "key.stormbreaker.call": "Call Dropped Weapon",
+  "message.stormbreaker.no_answer": "No dropped weapon of yours is close enough to answer.",
+  "message.stormbreaker.redeemed": "Your deeds have made you worthy again."
 }

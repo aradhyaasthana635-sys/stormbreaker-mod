@@ -46,6 +46,12 @@ public final class ThorAbilities {
             }
             return;
         }
+        if (ability == AbilityPayload.CALL) {
+            if (ready(player, ability, 20)) {
+                ThorCall.call(player);
+            }
+            return;
+        }
         if (ability == AbilityPayload.GUARD_ATTACK) {
             ThorGuard.attack(player);
             return;

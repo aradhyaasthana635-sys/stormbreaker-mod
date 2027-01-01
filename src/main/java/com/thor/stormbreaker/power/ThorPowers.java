@@ -7,7 +7,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.util.TriState;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -118,6 +120,11 @@ public final class ThorPowers {
                 player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 30, 1, true, false, true));
                 player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 30, 1, true, false, true));
                 player.addEffect(new MobEffectInstance(MobEffects.SPEED, 30, 1, true, false, true));
+            }
+
+            if (holding && player.getAbilities().flying && server.getTickCount() % 2 == 0) {
+                ((ServerLevel) player.level()).sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                        player.getX(), player.getY() + 0.3, player.getZ(), 4, 0.25, 0.2, 0.25, 0.05);
             }
 
             if (holding || weaponInAir) {

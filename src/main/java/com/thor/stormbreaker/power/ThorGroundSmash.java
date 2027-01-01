@@ -109,6 +109,11 @@ public final class ThorGroundSmash {
         // Breaks blocks. The explosion's own source is never hurt by it.
         level.explode(player, player.getX(), player.getY(), player.getZ(), 7.0F, Level.ExplosionInteraction.TNT);
         ThorLightning.strike(level, player.position(), player);
+        for (int i = 0; i < 8; i++) {
+            double angle = Math.PI * 2.0 * i / 8;
+            ThorLightning.strike(level,
+                    player.position().add(Math.cos(angle) * 6.0, 0.0, Math.sin(angle) * 6.0), player);
+        }
     }
 
     private static boolean canHit(ServerPlayer player, LivingEntity entity) {

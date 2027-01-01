@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.thor.stormbreaker.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HumanoidModelMixin",
+    "LivingEntityRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
