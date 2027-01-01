@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -57,7 +57,7 @@ public final class ThorMoves {
         if (entity instanceof Player other) {
             return !other.isCreative() && !other.isSpectator() && player.canHarmPlayer(other);
         }
-        return entity.getType().getCategory() == MobCategory.MONSTER;
+        return !(entity instanceof ArmorStand) && !ThorGoat.isGoat(entity);
     }
 
     private static void arc(ServerLevel level, Vec3 from, Vec3 to) {

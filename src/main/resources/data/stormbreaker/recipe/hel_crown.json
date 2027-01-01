@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " U ",
+    "UCU",
+    " U "
+  ],
+  "key": {
+    "U": "stormbreaker:uru",
+    "C": "minecraft:wither_skeleton_skull"
+  },
+  "result": {
+    "id": "stormbreaker:hel_crown",
+    "count": 1
+  }
+}

@@ -48,6 +48,7 @@ public final class ThorUltimates {
     private static final int FULL_CHARGE = 40;
     private static final Map<UUID, Integer> CHARGING = new HashMap<>();
     private static final Map<UUID, Integer> BLAST_READY = new HashMap<>();
+    private static final Map<UUID, Integer> RELEASE_READY = new HashMap<>();
     private static final Map<UUID, Integer> STORM_UNTIL = new HashMap<>();
     private static final Map<UUID, Integer> AWAKE_UNTIL = new HashMap<>();
     private static final Map<UUID, Integer> AWAKE_READY = new HashMap<>();
@@ -78,7 +79,7 @@ public final class ThorUltimates {
 
     /** Returns true if the ability id belongs to this class. */
     public static boolean use(ServerPlayer player, int ability) {
-        if (ability < AbilityPayload.CHARGE_START || ability > AbilityPayload.SHIELD) {
+        if (ability < AbilityPayload.CHARGE_START || ability > AbilityPayload.RELEASE_BLAST) {
             return false;
         }
         if (!player.isAlive() || player.isSpectator()) {
@@ -101,6 +102,14 @@ public final class ThorUltimates {
             case AbilityPayload.CHARGE_START -> {
                 if (now(player) >= BLAST_READY.getOrDefault(player.getUUID(), 0)) {
                     CHARGING.put(player.getUUID(), now(player));
+                } else {
+                    player.displayClientMessage(Component.translatable("message.stormbreaker.cooldown"), true);
+                }
+            }
+            case AbilityPayload.RELEASE_BLAST -> {
+                if (now(player) >= RELEASE_READY.getOrDefault(player.getUUID(), 0)) {
+                    fireBeam(player, 24.0F, true);
+                    cooldown(player, RELEASE_READY, AbilityPayload.RELEASE_BLAST, 160);
                 } else {
                     player.displayClientMessage(Component.translatable("message.stormbreaker.cooldown"), true);
                 }
@@ -148,14 +157,20 @@ public final class ThorUltimates {
             return;
         }
         boolean full = charge >= FULL_CHARGE && dualWielding(player);
+        // Full dual charge is 12 hearts that armor cannot reduce, enough to pop a totem.
+        float damage = full ? 24.0F : 6.0F + 8.0F * Math.min(charge, FULL_CHARGE) / FULL_CHARGE;
+        fireBeam(player, damage, full);
+        cooldown(player, BLAST_READY, AbilityPayload.CHARGE_START, 200);
+    }
+
+    /** A lightning beam that hits everyone in a line. A piercing beam ignores armor. */
+    private static void fireBeam(ServerPlayer player, float damage, boolean full) {
         ServerLevel level = (ServerLevel) player.level();
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle().normalize();
         Vec3 end = level.clip(new ClipContext(eye, eye.add(look.scale(64.0)),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
 
-        // Full dual charge is 12 hearts that armor cannot reduce, enough to pop a totem.
-        float damage = full ? 24.0F : 6.0F + 8.0F * Math.min(charge, FULL_CHARGE) / FULL_CHARGE;
         DamageSource source = full
                 ? new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
                         .getOrThrow(GOD_BLAST), player)
@@ -183,7 +198,6 @@ public final class ThorUltimates {
         ThorLightning.visual(level, end);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 3.0F, full ? 0.6F : 1.2F);
-        cooldown(player, BLAST_READY, AbilityPayload.CHARGE_START, 200);
     }
 
     // ---------------- Thunderstorm ----------------

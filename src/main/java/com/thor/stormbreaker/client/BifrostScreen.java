@@ -18,13 +18,13 @@ import java.util.Arrays;
 
 /** Bifrost menu: type coordinates, or click a place on the map. */
 public class BifrostScreen extends Screen {
-    private static final String[] DIMENSIONS = {"Overworld", "Nether", "The End"};
+    private static final String[] DIMENSIONS = {"Overworld", "Nether", "The End", "Asgard"};
     private static final int CELLS = 64;
     private static final int CELL = 2;
     private static final int MAP = CELLS * CELL;
     private static final int[] SCALES = {2, 8, 32, 128};
 
-    private final Button[] dimensionButtons = new Button[3];
+    private final Button[] dimensionButtons = new Button[4];
     private final int[] colors = new int[CELLS * CELLS];
     private EditBox xBox;
     private EditBox yBox;
@@ -52,6 +52,9 @@ public class BifrostScreen extends Screen {
     }
 
     private int currentDimension() {
+        if (minecraft.level.dimension().identifier().getPath().equals("asgard")) {
+            return BifrostPayload.ASGARD;
+        }
         return minecraft.level.dimension() == Level.NETHER ? BifrostPayload.NETHER
                 : minecraft.level.dimension() == Level.END ? BifrostPayload.END : BifrostPayload.OVERWORLD;
     }
@@ -70,12 +73,19 @@ public class BifrostScreen extends Screen {
         String y = yBox == null ? "" : yBox.getValue();
         String z = zBox == null ? String.valueOf(centerZ) : zBox.getValue();
 
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             int choice = i;
             dimensionButtons[i] = addRenderableWidget(Button.builder(Component.literal(DIMENSIONS[i]), button -> {
                 dimension = choice;
+                if (choice == BifrostPayload.ASGARD) {
+                    // The end of the rainbow bridge.
+                    centerX = 0;
+                    centerZ = 80;
+                    xBox.setValue("0");
+                    zBox.setValue("80");
+                }
                 refresh();
-            }).bounds(left, top + i * 22, 140, 20).build());
+            }).bounds(left, top + i * 19, 140, 18).build());
         }
 
         xBox = box(left, top + 78, "X", x);
@@ -123,7 +133,7 @@ public class BifrostScreen extends Screen {
     }
 
     private void refresh() {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             // The selected dimension is shown greyed out.
             dimensionButtons[i].active = i != dimension;
         }

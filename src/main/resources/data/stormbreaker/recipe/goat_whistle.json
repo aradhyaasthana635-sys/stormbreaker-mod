@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " U ",
+    "UCU",
+    " U "
+  ],
+  "key": {
+    "U": "stormbreaker:uru",
+    "C": "minecraft:wheat"
+  },
+  "result": {
+    "id": "stormbreaker:goat_whistle",
+    "count": 1
+  }
+}

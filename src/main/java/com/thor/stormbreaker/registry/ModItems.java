@@ -2,6 +2,8 @@ package com.thor.stormbreaker.registry;
 
 import com.thor.stormbreaker.StormbreakerMod;
 import com.thor.stormbreaker.block.MjolnirRestBlock;
+import com.thor.stormbreaker.item.GoatWhistleItem;
+import com.thor.stormbreaker.item.InfinityGauntletItem;
 import com.thor.stormbreaker.item.MjolnirItem;
 import com.thor.stormbreaker.item.StormbreakerItem;
 import com.thor.stormbreaker.item.TitanBeaconItem;
@@ -34,8 +36,27 @@ public final class ModItems {
             properties -> new BlockItem(MJOLNIR_REST, properties),
             new Item.Properties().useBlockDescriptionPrefix().fireResistant().rarity(Rarity.EPIC));
 
-    public static final Item TITAN_BEACON = register("titan_beacon", TitanBeaconItem::new,
+    public static final Item TITAN_BEACON = register("titan_beacon",
+            properties -> new TitanBeaconItem("thanos", properties),
             new Item.Properties().stacksTo(16).fireResistant().rarity(Rarity.EPIC));
+
+    public static final Item HEL_CROWN = register("hel_crown",
+            properties -> new TitanBeaconItem("hela", properties),
+            new Item.Properties().stacksTo(16).fireResistant().rarity(Rarity.EPIC));
+
+    public static final Item LOKI_CHARM = register("loki_charm",
+            properties -> new TitanBeaconItem("loki", properties),
+            new Item.Properties().stacksTo(16).fireResistant().rarity(Rarity.EPIC));
+
+    public static final Item SURTUR_EMBER = register("surtur_ember",
+            properties -> new TitanBeaconItem("surtur", properties),
+            new Item.Properties().stacksTo(16).fireResistant().rarity(Rarity.EPIC));
+
+    public static final Item INFINITY_GAUNTLET = register("infinity_gauntlet", InfinityGauntletItem::new,
+            new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC));
+
+    public static final Item GOAT_WHISTLE = register("goat_whistle", GoatWhistleItem::new,
+            new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC));
 
     public static final Item URU = register("uru", Item::new,
             new Item.Properties().fireResistant().rarity(Rarity.RARE));
@@ -110,6 +131,11 @@ public final class ModItems {
             entries.accept(MJOLNIR);
             entries.accept(URU_AXE);
             entries.accept(TITAN_BEACON);
+            entries.accept(HEL_CROWN);
+            entries.accept(LOKI_CHARM);
+            entries.accept(SURTUR_EMBER);
+            entries.accept(INFINITY_GAUNTLET);
+            entries.accept(GOAT_WHISTLE);
             entries.accept(MJOLNIR_REST_ITEM);
             entries.accept(THOR_HELMET);
             entries.accept(THOR_CHESTPLATE);

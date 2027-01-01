@@ -1,7 +1,6 @@
 package com.thor.stormbreaker.power;
 
 import com.thor.stormbreaker.entity.ThrownWeaponEntity;
-import com.thor.stormbreaker.progression.ThorWorthiness;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.chat.Component;
@@ -75,7 +74,7 @@ public final class ThorGuard {
         ServerLevel level = (ServerLevel) player.level();
         List<LivingEntity> targets = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(24.0),
-                entity -> isTarget(player, entity) && !ThorWorthiness.isPeaceful(entity)));
+                entity -> isTarget(player, entity) && !ThorGoat.isGoat(entity)));
         if (targets.isEmpty()) {
             player.displayClientMessage(Component.translatable("message.stormbreaker.no_enemy"), true);
             return;

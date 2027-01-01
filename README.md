@@ -13,6 +13,8 @@ The artifact is a zip. Put `stormbreaker-1.0.0.jar` in `mods/` with Fabric API.
 - H: weapons circle you / come back. Y: attack the announced target.
 - K: call your dropped weapons back.
 - Hold Z: God Blast. U: Thunderstorm. I: Awaken. O: spin shield. Titan Beacon (4 Uru + Eye of Ender) summons Thanos.
+- X: lightning release (12 hearts, whole line). Left Alt: move wheel. Bifrost menu has Asgard.
+- Hel/Loki/Surtur items summon bosses; Thanos drops the Infinity Gauntlet; Goat Whistle calls Toothgnasher.
 - J: lightning blast at the nearest enemies. M menu: click the map to travel.
 - Unworthy players are redeemed by an Ender Dragon kill or a new Hero of the Village.
 - `/locate structure stormbreaker:mjolnir_site`: Mjolnir, liftable only if you have not killed villagers or peaceful mobs.

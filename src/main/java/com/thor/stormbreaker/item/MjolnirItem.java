@@ -1,5 +1,6 @@
 package com.thor.stormbreaker.item;
 
+import com.thor.stormbreaker.progression.ThorUpgrades;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -22,7 +23,7 @@ public class MjolnirItem extends Item {
 
     @Override
     public float getAttackDamageBonus(Entity target, float damage, DamageSource source) {
-        return WeaponMechanics.smashBonus(target, source);
+        return WeaponMechanics.smashBonus(target, source) + ThorUpgrades.bonus(source);
     }
 
     @Override

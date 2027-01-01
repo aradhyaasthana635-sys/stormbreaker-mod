@@ -5,6 +5,7 @@ import com.thor.stormbreaker.network.BifrostPayload;
 import com.thor.stormbreaker.network.CooldownPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import com.thor.stormbreaker.progression.ThorWorthiness;
+import com.thor.stormbreaker.world.Asgard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -195,12 +196,16 @@ public final class ThorAbilities {
         ServerLevel to = from.getServer().getLevel(switch (request.dimension()) {
             case BifrostPayload.NETHER -> Level.NETHER;
             case BifrostPayload.END -> Level.END;
+            case BifrostPayload.ASGARD -> Asgard.KEY;
             default -> Level.OVERWORLD;
         });
         int x = Math.max(-29_000_000, Math.min(29_000_000, request.x()));
         int z = Math.max(-29_000_000, Math.min(29_000_000, request.z()));
         if (to == null) {
             return;
+        }
+        if (request.dimension() == BifrostPayload.ASGARD) {
+            Asgard.buildIfMissing(to);
         }
         // Loads (and if needed generates) the destination chunk.
         to.getChunk(x >> 4, z >> 4);

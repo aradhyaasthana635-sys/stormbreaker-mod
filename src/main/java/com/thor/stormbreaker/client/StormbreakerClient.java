@@ -50,6 +50,9 @@ public class StormbreakerClient implements ClientModInitializer {
         boolean[] charging = {false};
         ThorHud.register();
 
+        KeyMapping release = key("release", GLFW.GLFW_KEY_X, category);
+        KeyMapping wheel = key("wheel", GLFW.GLFW_KEY_LEFT_ALT, category);
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             send(lightning, AbilityPayload.TARGETED_LIGHTNING);
             send(ring, AbilityPayload.LIGHTNING_RING);
@@ -68,6 +71,13 @@ public class StormbreakerClient implements ClientModInitializer {
             send(thunderstorm, AbilityPayload.THUNDERSTORM);
             send(awaken, AbilityPayload.AWAKEN);
             send(shield, AbilityPayload.SHIELD);
+            send(release, AbilityPayload.RELEASE_BLAST);
+            while (wheel.consumeClick()) {
+                if (client.screen == null && client.player != null
+                        && ClientPlayNetworking.canSend(AbilityPayload.TYPE)) {
+                    client.setScreen(new MoveWheelScreen());
+                }
+            }
             // Hold to charge, let go to fire.
             while (godBlast.consumeClick()) {
                 // Presses are read from isDown below.

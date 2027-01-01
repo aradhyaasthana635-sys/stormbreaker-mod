@@ -11,6 +11,7 @@ public record BifrostPayload(int dimension, int x, int y, int z, boolean autoY) 
     public static final int OVERWORLD = 0;
     public static final int NETHER = 1;
     public static final int END = 2;
+    public static final int ASGARD = 3;
 
     public static final CustomPacketPayload.Type<BifrostPayload> TYPE =
             new CustomPacketPayload.Type<>(StormbreakerMod.id("bifrost_travel"));

@@ -39,5 +39,18 @@
   "entity.stormbreaker.thanos": "Thanos",
   "message.stormbreaker.thanos_dead": "Thanos has fallen!",
   "death.attack.stormbreaker.god_blast": "%1$s was struck down by a God Blast",
-  "death.attack.stormbreaker.god_blast.player": "%1$s was struck down by %2$s's God Blast"
+  "death.attack.stormbreaker.god_blast.player": "%1$s was struck down by %2$s's God Blast",
+  "key.stormbreaker.release": "Lightning Release",
+  "key.stormbreaker.wheel": "Move Wheel",
+  "message.stormbreaker.level_up": "Your weapons grow stronger: level %s",
+  "message.stormbreaker.boss_dead": "%s has fallen!",
+  "entity.stormbreaker.hela": "Hela",
+  "entity.stormbreaker.loki": "Loki",
+  "entity.stormbreaker.surtur": "Surtur",
+  "entity.stormbreaker.toothgnasher": "Toothgnasher",
+  "item.stormbreaker.hel_crown": "Crown of Hel",
+  "item.stormbreaker.loki_charm": "Loki's Charm",
+  "item.stormbreaker.surtur_ember": "Surtur's Ember",
+  "item.stormbreaker.infinity_gauntlet": "Infinity Gauntlet",
+  "item.stormbreaker.goat_whistle": "Goat Whistle"
 }

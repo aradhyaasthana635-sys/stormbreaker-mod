@@ -40,6 +40,7 @@ public final class ThorHud {
             case AbilityPayload.HUNT -> "hunt";
             case AbilityPayload.CHARGE_START -> "god_blast";
             case AbilityPayload.AWAKEN -> "awaken";
+            case AbilityPayload.RELEASE_BLAST -> "release";
             default -> "guard";
         };
     }

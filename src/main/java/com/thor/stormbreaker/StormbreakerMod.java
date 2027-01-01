@@ -7,7 +7,9 @@ import com.thor.stormbreaker.power.ThorAbilities;
 import com.thor.stormbreaker.power.ThorAura;
 import com.thor.stormbreaker.power.ThorCall;
 import com.thor.stormbreaker.power.ThorGroundSmash;
+import com.thor.stormbreaker.power.ThorGoat;
 import com.thor.stormbreaker.power.ThorGuard;
+import com.thor.stormbreaker.progression.ThorUpgrades;
 import com.thor.stormbreaker.power.ThorPowers;
 import com.thor.stormbreaker.power.ThorStorm;
 import com.thor.stormbreaker.power.ThorUltimates;
@@ -54,6 +56,8 @@ public class StormbreakerMod implements ModInitializer {
         ThorStorm.register();
         ThorUltimates.register();
         ThorBoss.register();
+        ThorGoat.register();
+        ThorUpgrades.register();
         ThorWorthiness.register();
         ThorProgression.register();
     }
