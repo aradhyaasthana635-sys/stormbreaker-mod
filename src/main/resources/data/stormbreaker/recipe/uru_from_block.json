@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "stormbreaker:uru_block"
+  ],
+  "result": {
+    "id": "stormbreaker:uru",
+    "count": 9
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FUF",
+    "U U"
+  ],
+  "key": {
+    "U": "stormbreaker:uru",
+    "F": "minecraft:feather"
+  },
+  "result": {
+    "id": "stormbreaker:thor_helmet",
+    "count": 1
+  }
+}

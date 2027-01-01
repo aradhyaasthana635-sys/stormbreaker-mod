@@ -1,0 +1,204 @@
+package com.thor.stormbreaker.entity;
+
+import com.thor.stormbreaker.power.ThorLightning;
+import com.thor.stormbreaker.power.ThorPowers;
+import com.thor.stormbreaker.registry.ModEntities;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+public class ThrownWeaponEntity extends Entity {
+    private static final EntityDataAccessor<ItemStack> ITEM =
+            SynchedEntityData.defineId(ThrownWeaponEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final double SPEED = 1.8;
+    private static final double RANGE = 40.0;
+    private static final float DAMAGE = 14.0F;
+
+    private final Set<UUID> hitEntities = new HashSet<>();
+    private String ownerId = "";
+    private int returnSlot;
+    private boolean piercing;
+    private boolean returning;
+    private double travelled;
+    private Vec3 direction = Vec3.ZERO;
+
+    public ThrownWeaponEntity(EntityType<? extends ThrownWeaponEntity> type, Level level) {
+        super(type, level);
+        this.noPhysics = true;
+    }
+
+    public ThrownWeaponEntity(ServerLevel level, Player owner, ItemStack stack, int slot, boolean piercing) {
+        this(ModEntities.THROWN_WEAPON, level);
+        this.ownerId = owner.getUUID().toString();
+        this.returnSlot = slot;
+        this.piercing = piercing;
+        this.direction = owner.getLookAngle().normalize();
+        this.entityData.set(ITEM, stack);
+        this.setPos(owner.getX(), owner.getEyeY() - 0.4, owner.getZ());
+        this.setYRot(owner.getYRot());
+    }
+
+    public ItemStack getItem() {
+        return this.entityData.get(ITEM);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(ITEM, ItemStack.EMPTY);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!(this.level() instanceof ServerLevel level)) {
+            return;
+        }
+        ServerPlayer owner = findOwner(level);
+        if (owner == null || !owner.isAlive() || owner.level() != level || this.tickCount > 200) {
+            dropAsItem(level);
+            return;
+        }
+        ThorPowers.keepFlight(owner);
+
+        Vec3 from = this.position();
+        Vec3 to;
+        if (returning) {
+            Vec3 target = owner.position().add(0.0, owner.getBbHeight() * 0.6, 0.0);
+            Vec3 offset = target.subtract(from);
+            if (offset.length() <= SPEED) {
+                giveBack(level, owner);
+                return;
+            }
+            to = from.add(offset.normalize().scale(SPEED));
+        } else {
+            to = from.add(direction.scale(SPEED));
+            HitResult block = level.clip(new ClipContext(from, to,
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            if (block.getType() != HitResult.Type.MISS) {
+                to = block.getLocation();
+                returning = true;
+            }
+            travelled += SPEED;
+            if (travelled >= RANGE) {
+                returning = true;
+            }
+        }
+
+        hitAlong(level, owner, from, to);
+        this.setPos(to.x, to.y, to.z);
+    }
+
+    private void hitAlong(ServerLevel level, ServerPlayer owner, Vec3 from, Vec3 to) {
+        // The normal throw stops at its first target and hits nothing on the way home.
+        if (returning && !piercing && !hitEntities.isEmpty()) {
+            return;
+        }
+        AABB sweep = new AABB(from, to).inflate(1.0);
+        List<LivingEntity> targets = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, sweep,
+                entity -> canHit(owner, entity, from, to)));
+        targets.sort(Comparator.comparingDouble(entity -> entity.distanceToSqr(from)));
+
+        for (LivingEntity target : targets) {
+            hitEntities.add(target.getUUID());
+            DamageSource source = level.damageSources().thrown(this, owner);
+            float damage = EnchantmentHelper.modifyDamage(level, getItem(), target, source, DAMAGE);
+            target.hurtServer(level, source, damage);
+            target.invulnerableTime = 0;
+            ThorLightning.strike(level, target.position(), owner);
+            if (!piercing) {
+                returning = true;
+                break;
+            }
+        }
+    }
+
+    private boolean canHit(ServerPlayer owner, LivingEntity entity, Vec3 from, Vec3 to) {
+        if (entity == owner || !entity.isAlive() || entity instanceof ArmorStand
+                || hitEntities.contains(entity.getUUID()) || owner.isAlliedTo(entity)) {
+            return false;
+        }
+        if (entity instanceof Player player && (player.isSpectator() || !owner.canHarmPlayer(player))) {
+            return false;
+        }
+        AABB box = entity.getBoundingBox().inflate(0.4);
+        return box.contains(from) || box.clip(from, to).isPresent();
+    }
+
+    private ServerPlayer findOwner(ServerLevel level) {
+        if (ownerId.isEmpty()) {
+            return null;
+        }
+        return level.getServer().getPlayerList().getPlayer(UUID.fromString(ownerId));
+    }
+
+    private void giveBack(ServerLevel level, ServerPlayer owner) {
+        ItemStack stack = getItem().copy();
+        if (owner.getInventory().getItem(returnSlot).isEmpty()) {
+            owner.getInventory().setItem(returnSlot, stack);
+        } else if (!owner.getInventory().add(stack)) {
+            owner.drop(stack, false);
+        }
+        level.playSound(null, owner.getX(), owner.getY(), owner.getZ(),
+                SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1.0F, 1.0F);
+        this.discard();
+    }
+
+    private void dropAsItem(ServerLevel level) {
+        ItemStack stack = getItem().copy();
+        if (!stack.isEmpty()) {
+            ItemEntity item = new ItemEntity(level, getX(), getY(), getZ(), stack);
+            item.setUnlimitedLifetime();
+            level.addFreshEntity(item);
+        }
+        this.discard();
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.entityData.set(ITEM, input.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+        this.ownerId = input.getStringOr("Owner", "");
+        this.returnSlot = input.getIntOr("Slot", 0);
+        this.returning = true;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        if (!getItem().isEmpty()) {
+            output.store("Item", ItemStack.CODEC, getItem());
+        }
+        output.putString("Owner", ownerId);
+        output.putInt("Slot", returnSlot);
+    }
+}

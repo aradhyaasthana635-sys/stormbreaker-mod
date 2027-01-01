@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ISI",
+    "BMB",
+    "IAI"
+  ],
+  "key": {
+    "I": "minecraft:netherite_ingot",
+    "S": "minecraft:nether_star",
+    "B": "minecraft:breeze_rod",
+    "M": "minecraft:mace",
+    "A": "stormbreaker:uru_axe"
+  },
+  "result": {
+    "id": "stormbreaker:stormbreaker",
+    "count": 1
+  }
+}

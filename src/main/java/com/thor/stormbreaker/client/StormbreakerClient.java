@@ -1,0 +1,49 @@
+package com.thor.stormbreaker.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.thor.stormbreaker.StormbreakerMod;
+import com.thor.stormbreaker.network.AbilityPayload;
+import com.thor.stormbreaker.registry.ModEntities;
+import com.thor.stormbreaker.registry.ModItems;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.KeyMapping;
+import org.lwjgl.glfw.GLFW;
+
+public class StormbreakerClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        EntityRendererRegistry.register(ModEntities.THROWN_WEAPON, ThrownWeaponRenderer::new);
+        ArmorRenderer.register(new ThorArmorRenderer(),
+                ModItems.THOR_HELMET, ModItems.THOR_CHESTPLATE,
+                ModItems.THOR_LEGGINGS, ModItems.THOR_BOOTS);
+
+        KeyMapping.Category category = KeyMapping.Category.register(StormbreakerMod.id("main"));
+        KeyMapping lightning = key("lightning", GLFW.GLFW_KEY_L, category);
+        KeyMapping ring = key("ring", GLFW.GLFW_KEY_V, category);
+        KeyMapping bifrost = key("bifrost", GLFW.GLFW_KEY_B, category);
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            send(lightning, AbilityPayload.TARGETED_LIGHTNING);
+            send(ring, AbilityPayload.LIGHTNING_RING);
+            send(bifrost, AbilityPayload.BIFROST);
+        });
+    }
+
+    private static KeyMapping key(String name, int code, KeyMapping.Category category) {
+        return KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.stormbreaker." + name, InputConstants.Type.KEYSYM, code, category));
+    }
+
+    private static void send(KeyMapping key, int ability) {
+        while (key.consumeClick()) {
+            if (ClientPlayNetworking.canSend(AbilityPayload.TYPE)) {
+                ClientPlayNetworking.send(new AbilityPayload(ability));
+            }
+        }
+    }
+}

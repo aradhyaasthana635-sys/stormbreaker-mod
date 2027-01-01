@@ -1,0 +1,150 @@
+package com.thor.stormbreaker.power;
+
+import com.thor.stormbreaker.network.AbilityPayload;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/** The three keybind powers, validated on the server. */
+public final class ThorAbilities {
+    private static final int[] RAINBOW = {0xFF3030, 0xFF9A20, 0xFFEE30, 0x40E060, 0x30B0FF, 0x5050FF, 0xB050FF};
+    private static final Map<String, Integer> COOLDOWNS = new HashMap<>();
+
+    private ThorAbilities() {
+    }
+
+    public static void use(ServerPlayer player, int ability) {
+        if (!player.isAlive() || player.isSpectator() || !ThorPowers.isHoldingWeapon(player)) {
+            return;
+        }
+        switch (ability) {
+            case AbilityPayload.TARGETED_LIGHTNING -> {
+                if (ready(player, ability, 20)) {
+                    targetedLightning(player);
+                }
+            }
+            case AbilityPayload.LIGHTNING_RING -> {
+                if (ready(player, ability, 100)) {
+                    lightningRing(player);
+                }
+            }
+            case AbilityPayload.BIFROST -> {
+                if (ready(player, ability, 60)) {
+                    bifrost(player);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    private static boolean ready(ServerPlayer player, int ability, int cooldown) {
+        UUID id = player.getUUID();
+        String key = id + ":" + ability;
+        int now = player.level().getServer().getTickCount();
+        Integer until = COOLDOWNS.get(key);
+        // The tick counter restarts with the server, so ignore stale far-future entries.
+        if (until != null && until > now && until - now <= cooldown) {
+            return false;
+        }
+        COOLDOWNS.put(key, now + cooldown);
+        return true;
+    }
+
+    private static void targetedLightning(ServerPlayer player) {
+        ServerLevel level = (ServerLevel) player.level();
+        Vec3 eye = player.getEyePosition();
+        HitResult block = player.pick(128.0, 1.0F, false);
+        Vec3 end = block.getLocation();
+        Vec3 best = end;
+        double bestDistance = eye.distanceToSqr(end);
+
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class,
+                new AABB(eye, end).inflate(1.0),
+                candidate -> candidate != player && candidate.isAlive())) {
+            Optional<Vec3> hit = entity.getBoundingBox().inflate(0.3).clip(eye, end);
+            if (hit.isPresent() && eye.distanceToSqr(hit.get()) < bestDistance) {
+                bestDistance = eye.distanceToSqr(hit.get());
+                best = entity.position();
+            }
+        }
+        ThorLightning.strike(level, best, player);
+    }
+
+    private static void lightningRing(ServerPlayer player) {
+        ServerLevel level = (ServerLevel) player.level();
+        int bolts = 12;
+        double radius = 6.0;
+        for (int i = 0; i < bolts; i++) {
+            double angle = Math.PI * 2.0 * i / bolts;
+            Vec3 pos = player.position().add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
+            ThorLightning.strike(level, pos, player);
+        }
+    }
+
+    private static void bifrost(ServerPlayer player) {
+        ServerLevel level = (ServerLevel) player.level();
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle().normalize();
+        HitResult hit = level.clip(new ClipContext(eye, eye.add(look.scale(48.0)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        double reach = eye.distanceTo(hit.getLocation());
+        Vec3 start = player.position();
+
+        for (double distance = reach; distance >= 2.0; distance -= 0.5) {
+            Vec3 destination = start.add(look.scale(distance));
+            AABB box = player.getBoundingBox().move(destination.subtract(start));
+            if (!level.isLoaded(BlockPos.containing(destination)) || !level.noCollision(player, box)) {
+                continue;
+            }
+            beam(level, start);
+            trail(level, start.add(0.0, 1.0, 0.0), destination.add(0.0, 1.0, 0.0));
+            player.stopRiding();
+            player.teleportTo(destination.x, destination.y, destination.z);
+            player.resetFallDistance();
+            beam(level, destination);
+            thunder(level, start);
+            thunder(level, destination);
+            return;
+        }
+    }
+
+    private static void beam(ServerLevel level, Vec3 base) {
+        for (int i = 0; i < 60; i++) {
+            DustParticleOptions dust = new DustParticleOptions(RAINBOW[i % RAINBOW.length], 2.0F);
+            level.sendParticles(dust, base.x, base.y + i * 0.4, base.z, 8, 0.35, 0.1, 0.35, 0.0);
+            level.sendParticles(ParticleTypes.END_ROD, base.x, base.y + i * 0.4, base.z, 1, 0.1, 0.1, 0.1, 0.01);
+        }
+    }
+
+    private static void trail(ServerLevel level, Vec3 from, Vec3 to) {
+        Vec3 path = to.subtract(from);
+        int steps = (int) (path.length() * 3.0);
+        for (int i = 0; i <= steps; i++) {
+            Vec3 point = from.add(path.scale(i / (double) Math.max(steps, 1)));
+            DustParticleOptions dust = new DustParticleOptions(RAINBOW[i % RAINBOW.length], 1.5F);
+            level.sendParticles(dust, point.x, point.y, point.z, 3, 0.15, 0.15, 0.15, 0.0);
+        }
+    }
+
+    private static void thunder(ServerLevel level, Vec3 pos) {
+        level.playSound(null, pos.x, pos.y, pos.z,
+                SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 2.0F, 1.2F);
+        level.playSound(null, pos.x, pos.y, pos.z,
+                SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5F, 1.4F);
+    }
+}

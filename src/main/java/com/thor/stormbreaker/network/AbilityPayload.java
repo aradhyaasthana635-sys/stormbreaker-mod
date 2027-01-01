@@ -1,0 +1,24 @@
+package com.thor.stormbreaker.network;
+
+import com.thor.stormbreaker.StormbreakerMod;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+public record AbilityPayload(int ability) implements CustomPacketPayload {
+    public static final int TARGETED_LIGHTNING = 0;
+    public static final int LIGHTNING_RING = 1;
+    public static final int BIFROST = 2;
+
+    public static final CustomPacketPayload.Type<AbilityPayload> TYPE =
+            new CustomPacketPayload.Type<>(StormbreakerMod.id("ability"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, AbilityPayload> CODEC =
+            StreamCodec.composite(ByteBufCodecs.VAR_INT, AbilityPayload::ability, AbilityPayload::new);
+
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+}

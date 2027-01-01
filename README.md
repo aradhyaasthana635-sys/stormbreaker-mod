@@ -1,1 +1,15 @@
-# stormbreaker-mod
+# Stormbreaker (Fabric, Minecraft 1.21.11, Java 21)
+
+## Build on GitHub
+Push these files to a repository, open the Actions tab, and download the `stormbreaker-mod-jar` artifact.
+The artifact is a zip. Put `stormbreaker-1.0.0.jar` in `mods/` with Fabric API.
+
+## Playing
+- Find the shrine: `/locate structure stormbreaker:nidavellir_shrine` (needs cheats; only in newly generated chunks).
+- Chest: Uru Axe, Uru, and materials. The meteor holds Blocks of Uru (needs a diamond pickaxe).
+- Stormbreaker: netherite ingots, Nether Star, Breeze Rods, Mace (center), Uru Axe. You also receive Mjolnir once.
+- Right-click: throw. Sneak + right-click: piercing throw. (Aiming at a log strips it instead.)
+- L: targeted lightning. V: lightning ring. B: Bifrost. L is also vanilla's Advancements key, so rebind one in Controls.
+- Flight: double-tap jump. To smash, double-tap jump again to stop flying, then hit a target while falling.
+- Armor is crafted from Uru in the usual armor shapes; the helmet adds two feathers.
+- Fire and lightning immunity needs the full set.

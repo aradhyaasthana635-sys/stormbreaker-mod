@@ -1,0 +1,17 @@
+{
+  "item.stormbreaker.uru": "Uru",
+  "item.stormbreaker.uru_axe": "Uru Axe",
+  "item.stormbreaker.stormbreaker": "Stormbreaker",
+  "item.stormbreaker.mjolnir": "Mjolnir",
+  "item.stormbreaker.thor_helmet": "Thor's Winged Helmet",
+  "item.stormbreaker.thor_chestplate": "Asgardian Chestplate",
+  "item.stormbreaker.thor_leggings": "Asgardian Greaves",
+  "item.stormbreaker.thor_boots": "Asgardian Boots",
+  "block.stormbreaker.uru_block": "Block of Uru",
+  "entity.stormbreaker.thrown_weapon": "Thrown Weapon",
+  "key.category.stormbreaker.main": "Stormbreaker",
+  "key.stormbreaker.lightning": "Targeted Lightning",
+  "key.stormbreaker.ring": "Lightning Ring",
+  "key.stormbreaker.bifrost": "Bifrost",
+  "message.stormbreaker.worthy": "You are worthy. Mjolnir has answered."
+}

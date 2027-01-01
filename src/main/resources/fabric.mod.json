@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "stormbreaker",
+  "version": "${version}",
+  "name": "Stormbreaker",
+  "description": "Stormbreaker, Mjolnir, the Uru Axe and Thor's armor.",
+  "authors": [
+    "You"
+  ],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/stormbreaker/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.thor.stormbreaker.StormbreakerMod"
+    ],
+    "client": [
+      "com.thor.stormbreaker.client.StormbreakerClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

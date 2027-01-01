@@ -1,0 +1,33 @@
+package com.thor.stormbreaker;
+
+import com.thor.stormbreaker.network.AbilityPayload;
+import com.thor.stormbreaker.power.ThorAbilities;
+import com.thor.stormbreaker.power.ThorPowers;
+import com.thor.stormbreaker.progression.ThorProgression;
+import com.thor.stormbreaker.registry.ModEntities;
+import com.thor.stormbreaker.registry.ModItems;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.resources.Identifier;
+
+public class StormbreakerMod implements ModInitializer {
+    public static final String MOD_ID = "stormbreaker";
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
+
+    @Override
+    public void onInitialize() {
+        ModItems.register();
+        ModEntities.register();
+
+        PayloadTypeRegistry.playC2S().register(AbilityPayload.TYPE, AbilityPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(AbilityPayload.TYPE,
+                (payload, context) -> ThorAbilities.use(context.player(), payload.ability()));
+
+        ThorPowers.register();
+        ThorProgression.register();
+    }
+}
