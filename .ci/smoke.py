@@ -20,10 +20,10 @@ if ok:
         while len(buf)<size: buf+=s.recv(size-len(buf))
         return buf[8:-2].decode(errors='replace')
     send(3,'ci')
-    for cmd in ['execute in stormbreaker:asgard run forceload add 0 0','forceload add 0 0',
+    for cmd in ['execute in stormbreaker:asgard run forceload add 0 0','forceload add 0 0','forceload add 0 0 127 31',
                 'place template stormbreaker:mjolnir_site 0 100 0','place template stormbreaker:nidavellir_shrine 16 100 0',
                 'locate structure stormbreaker:mjolnir_site','locate structure stormbreaker:nidavellir_shrine',
-                'summon stormbreaker:thrown_weapon 0 120 0','loot spawn 0 120 0 loot stormbreaker:chests/nidavellir','stop']:
+                'summon stormbreaker:thrown_weapon 0 120 0','place template stormbreaker:thanos_arena 40 100 0','place template stormbreaker:hela_arena 64 100 0','place template stormbreaker:loki_arena 88 100 0','place template stormbreaker:surtur_arena 112 100 0','locate structure stormbreaker:thanos_arena','locate structure stormbreaker:surtur_arena','loot spawn 0 120 0 loot stormbreaker:chests/asgard_vault','loot spawn 0 120 0 loot stormbreaker:chests/nidavellir','stop']:
         print('>',cmd,'=>',send(2,cmd)); time.sleep(2)
     server.wait(timeout=180)
 else:
