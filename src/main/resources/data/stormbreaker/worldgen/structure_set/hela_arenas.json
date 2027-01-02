@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "stormbreaker:hela_arena",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 10,
+    "salt": 91827137
+  }
+}

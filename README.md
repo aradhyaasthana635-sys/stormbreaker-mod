@@ -13,6 +13,8 @@ The artifact is a zip. Put `stormbreaker-1.0.0.jar` in `mods/` with Fabric API.
 - H: weapons circle you / come back. Y: attack the announced target.
 - K: call your dropped weapons back.
 - Hold Z: God Blast. U: Thunderstorm. I: Awaken. O: spin shield. Titan Beacon (4 Uru + Eye of Ender) summons Thanos.
+- P: ice prison. Comma: vortex. Period: thunder clap. Semicolon (both weapons): rotating cataclysm. X with both weapons: crossed beam.
+- Asgard: village, vaults, and a throne quest (right-click the throne). Boss arenas generate naturally.
 - X: lightning release (12 hearts, whole line). Left Alt: move wheel. Bifrost menu has Asgard.
 - Hel/Loki/Surtur items summon bosses; Thanos drops the Infinity Gauntlet; Goat Whistle calls Toothgnasher.
 - J: lightning blast at the nearest enemies. M menu: click the map to travel.

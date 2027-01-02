@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-/** V: twenty TNT-cart sized blasts in two rings, each with a lightning bolt. */
+/** V: forty-two huge blasts in three rings, each with a lightning bolt. */
 public final class ThorStorm {
     private record Blast(ServerPlayer player, ServerLevel level, Vec3 pos, int when) {
     }
@@ -21,9 +21,9 @@ public final class ThorStorm {
     }
 
     public static void start(ServerPlayer player) {
-        // 8 blasts close in, then 12 further out a moment later.
         ring(player, 8, 8.0, 0);
-        ring(player, 12, 15.0, 8);
+        ring(player, 14, 17.0, 8);
+        ring(player, 20, 27.0, 16);
     }
 
     private static void ring(ServerPlayer player, int count, double radius, int delay) {
@@ -56,7 +56,7 @@ public final class ThorStorm {
             for (Blast blast : due) {
                 Vec3 pos = blast.pos();
                 // The caster is the source of the blast, so it does not hurt them.
-                blast.level().explode(blast.player(), pos.x, pos.y, pos.z, 5.0F, Level.ExplosionInteraction.TNT);
+                blast.level().explode(blast.player(), pos.x, pos.y, pos.z, 7.0F, Level.ExplosionInteraction.TNT);
                 ThorLightning.strike(blast.level(), pos, blast.player());
             }
         });

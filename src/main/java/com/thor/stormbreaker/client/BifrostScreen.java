@@ -3,173 +3,202 @@ package com.thor.stormbreaker.client;
 import com.thor.stormbreaker.network.AbilityPayload;
 import com.thor.stormbreaker.network.BifrostPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 
-import java.util.Arrays;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
-/** Bifrost menu: type coordinates, or click a place on the map. */
+/** Bifrost menu: drag and scroll the map, click to pick a place, and save waypoints. */
 public class BifrostScreen extends Screen {
-    private static final String[] DIMENSIONS = {"Overworld", "Nether", "The End", "Asgard"};
-    private static final int CELLS = 64;
+    private static final String[] NAMES = {"Overworld", "Nether", "End", "Asgard"};
+    private static final String[] IDS = {"minecraft:overworld", "minecraft:the_nether",
+            "minecraft:the_end", "stormbreaker:asgard"};
+    private static final int CELLS = 80;
     private static final int CELL = 2;
     private static final int MAP = CELLS * CELL;
-    private static final int[] SCALES = {2, 8, 32, 128};
+    private static final int[] SCALES = {1, 2, 4, 8, 16, 32, 64};
+    private static final int WAYPOINTS = 4;
 
     private final Button[] dimensionButtons = new Button[4];
-    private final int[] colors = new int[CELLS * CELLS];
     private EditBox xBox;
     private EditBox yBox;
     private EditBox zBox;
     private int dimension = -1;
-    private int zoom;
-    private int centerX;
-    private int centerZ;
+    private int zoom = 1;
+    private double centerX;
+    private double centerZ;
+    private double dragged;
     private Component error = Component.empty();
 
     public BifrostScreen() {
-        super(Component.literal("Bifrost"));
+        super(Component.literal("~ The Bifrost ~"));
     }
 
     private int left() {
-        return this.width / 2 - 140;
+        return this.width / 2 - 152;
     }
 
     private int top() {
-        return this.height / 2 - 80;
+        return this.height / 2 - 92;
     }
 
     private int mapLeft() {
-        return left() + 152;
+        return left() + 144;
     }
 
     private int currentDimension() {
-        if (minecraft.level.dimension().identifier().getPath().equals("asgard")) {
-            return BifrostPayload.ASGARD;
+        String id = minecraft.level.dimension().identifier().toString();
+        for (int i = 0; i < IDS.length; i++) {
+            if (IDS[i].equals(id)) {
+                return i;
+            }
         }
-        return minecraft.level.dimension() == Level.NETHER ? BifrostPayload.NETHER
-                : minecraft.level.dimension() == Level.END ? BifrostPayload.END : BifrostPayload.OVERWORLD;
+        return BifrostPayload.OVERWORLD;
+    }
+
+    private static Path waypointFile() {
+        return FabricLoader.getInstance().getConfigDir().resolve("stormbreaker_waypoints.txt");
+    }
+
+    /** One waypoint per line: dimension x z. */
+    private static List<int[]> waypoints() {
+        List<int[]> list = new ArrayList<>();
+        try {
+            for (String line : Files.readAllLines(waypointFile())) {
+                String[] parts = line.trim().split(" ");
+                if (parts.length == 3) {
+                    list.add(new int[]{Integer.parseInt(parts[0]), Integer.parseInt(parts[1]),
+                            Integer.parseInt(parts[2])});
+                }
+            }
+        } catch (IOException | NumberFormatException exception) {
+            // No saved waypoints yet.
+        }
+        return list;
+    }
+
+    private void saveWaypoint() {
+        try {
+            List<int[]> list = waypoints();
+            list.add(0, new int[]{dimension, Integer.parseInt(xBox.getValue().trim()),
+                    Integer.parseInt(zBox.getValue().trim())});
+            List<String> lines = new ArrayList<>();
+            for (int[] point : list.subList(0, Math.min(WAYPOINTS, list.size()))) {
+                lines.add(point[0] + " " + point[1] + " " + point[2]);
+            }
+            Files.write(waypointFile(), lines);
+            rebuildWidgets();
+        } catch (IOException | NumberFormatException exception) {
+            error = Component.literal("Could not save");
+        }
     }
 
     @Override
     protected void init() {
         int left = left();
         int top = top();
+        BifrostMap.scan(minecraft, 16);
         if (dimension < 0) {
             dimension = currentDimension();
             centerX = minecraft.player.getBlockX();
             centerZ = minecraft.player.getBlockZ();
         }
-        // Keep what was typed when the window is resized.
-        String x = xBox == null ? String.valueOf(centerX) : xBox.getValue();
+        String x = xBox == null ? String.valueOf((int) centerX) : xBox.getValue();
         String y = yBox == null ? "" : yBox.getValue();
-        String z = zBox == null ? String.valueOf(centerZ) : zBox.getValue();
+        String z = zBox == null ? String.valueOf((int) centerZ) : zBox.getValue();
 
         for (int i = 0; i < 4; i++) {
             int choice = i;
-            dimensionButtons[i] = addRenderableWidget(Button.builder(Component.literal(DIMENSIONS[i]), button -> {
+            dimensionButtons[i] = addRenderableWidget(Button.builder(Component.literal(NAMES[i]), button -> {
                 dimension = choice;
                 if (choice == BifrostPayload.ASGARD) {
-                    // The end of the rainbow bridge.
+                    pick(0, 80);
                     centerX = 0;
-                    centerZ = 80;
-                    xBox.setValue("0");
-                    zBox.setValue("80");
+                    centerZ = 40;
                 }
-                refresh();
-            }).bounds(left, top + i * 19, 140, 18).build());
+                updateButtons();
+            }).bounds(left + (i % 2) * 70, top + (i / 2) * 19, 68, 18).build());
         }
+        updateButtons();
 
-        xBox = box(left, top + 78, "X", x);
-        yBox = box(left + 47, top + 78, "Y auto", y);
-        zBox = box(left + 94, top + 78, "Z", z);
+        xBox = box(left, top + 42, "X", x);
+        yBox = box(left + 47, top + 42, "Y auto", y);
+        zBox = box(left + 94, top + 42, "Z", z);
 
-        addRenderableWidget(Button.builder(Component.literal("Travel"), button -> travel())
-                .bounds(left, top + 102, 140, 20).build());
+        addRenderableWidget(Button.builder(Component.literal(">> TRAVEL <<"), button -> travel())
+                .bounds(left, top + 64, 138, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Jump where I look"), button -> {
             ClientPlayNetworking.send(new AbilityPayload(AbilityPayload.BIFROST));
             onClose();
-        }).bounds(left, top + 124, 140, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Cancel"), button -> onClose())
-                .bounds(left, top + 146, 140, 20).build());
+        }).bounds(left, top + 86, 138, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Save this place"), button -> saveWaypoint())
+                .bounds(left, top + 106, 138, 18).build());
 
-        int mapLeft = mapLeft();
-        String[] labels = {"+", "-", "<", "^", "v", ">"};
+        List<int[]> saved = waypoints();
+        for (int i = 0; i < Math.min(WAYPOINTS, saved.size()); i++) {
+            int[] point = saved.get(i);
+            if (point[0] < 0 || point[0] > 3) {
+                continue;
+            }
+            String label = NAMES[point[0]].charAt(0) + " " + point[1] + ", " + point[2];
+            addRenderableWidget(Button.builder(Component.literal(label), button -> {
+                dimension = point[0];
+                pick(point[1], point[2]);
+                centerX = point[1];
+                centerZ = point[2];
+                updateButtons();
+            }).bounds(left, top + 126 + i * 16, 138, 15).build());
+        }
+
+        String[] labels = {"+", "-", "Me", "Close"};
         for (int i = 0; i < labels.length; i++) {
             int action = i;
-            addRenderableWidget(Button.builder(Component.literal(labels[i]), button -> move(action))
-                    .bounds(mapLeft + i * 22, top + MAP + 4, 20, 20).build());
+            addRenderableWidget(Button.builder(Component.literal(labels[i]), button -> mapButton(action))
+                    .bounds(mapLeft() + i * 41, top + MAP + 4, 38, 18).build());
         }
-        refresh();
     }
 
-    private void move(int action) {
-        int step = SCALES[zoom] * CELLS / 4;
-        switch (action) {
-            case 0 -> zoom = Math.max(0, zoom - 1);
-            case 1 -> zoom = Math.min(SCALES.length - 1, zoom + 1);
-            case 2 -> centerX -= step;
-            case 3 -> centerZ -= step;
-            case 4 -> centerZ += step;
-            default -> centerX += step;
+    private void mapButton(int action) {
+        if (action == 0) {
+            zoom = Math.max(0, zoom - 1);
+        } else if (action == 1) {
+            zoom = Math.min(SCALES.length - 1, zoom + 1);
+        } else if (action == 2) {
+            dimension = currentDimension();
+            centerX = minecraft.player.getBlockX();
+            centerZ = minecraft.player.getBlockZ();
+            updateButtons();
+        } else {
+            onClose();
         }
-        refresh();
     }
 
     private EditBox box(int x, int y, String hint, String value) {
-        EditBox box = new EditBox(this.font, x, y, 45, 20, Component.literal(hint));
+        EditBox box = new EditBox(this.font, x, y, 44, 18, Component.literal(hint));
         box.setMaxLength(10);
         box.setHint(Component.literal(hint));
         box.setValue(value);
         return addRenderableWidget(box);
     }
 
-    private void refresh() {
-        for (int i = 0; i < 4; i++) {
-            // The selected dimension is shown greyed out.
-            dimensionButtons[i].active = i != dimension;
-        }
-        sampleMap();
+    private void pick(int x, int z) {
+        xBox.setValue(String.valueOf(x));
+        zBox.setValue(String.valueOf(z));
+        yBox.setValue("");
     }
 
-    /** Colors the map from the terrain this client has loaded. Unloaded ground stays as a grid. */
-    private void sampleMap() {
-        Arrays.fill(colors, 0);
-        if (dimension != currentDimension()) {
-            return;
-        }
-        Level level = minecraft.level;
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        int scale = SCALES[zoom];
-        for (int row = 0; row < CELLS; row++) {
-            for (int column = 0; column < CELLS; column++) {
-                int x = centerX + (column - CELLS / 2) * scale;
-                int z = centerZ + (row - CELLS / 2) * scale;
-                if (!level.hasChunk(x >> 4, z >> 4)) {
-                    continue;
-                }
-                // The Nether has a roof, so start looking near the player instead.
-                int y = dimension == BifrostPayload.NETHER ? minecraft.player.getBlockY() + 8
-                        : level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
-                pos.set(x, y, z);
-                BlockState state = level.getBlockState(pos);
-                while (state.isAir() && pos.getY() > level.getMinY()) {
-                    pos.move(0, -1, 0);
-                    state = level.getBlockState(pos);
-                }
-                int color = state.getMapColor(level, pos).col;
-                if (color != 0) {
-                    colors[row * CELLS + column] = 0xFF000000 | color;
-                }
-            }
+    private void updateButtons() {
+        for (int i = 0; i < 4; i++) {
+            dimensionButtons[i].active = i != dimension;
         }
     }
 
@@ -191,56 +220,114 @@ public class BifrostScreen extends Screen {
     }
 
     private int worldX(double mouseX) {
-        return centerX + ((int) (mouseX - mapLeft()) / CELL - CELLS / 2) * SCALES[zoom];
+        return (int) Math.floor(centerX + (mouseX - mapLeft() - MAP / 2.0) / CELL * SCALES[zoom]);
     }
 
     private int worldZ(double mouseY) {
-        return centerZ + ((int) (mouseY - top()) / CELL - CELLS / 2) * SCALES[zoom];
+        return (int) Math.floor(centerZ + (mouseY - top() - MAP / 2.0) / CELL * SCALES[zoom]);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0 && overMap(event.x(), event.y())) {
-            ClientPlayNetworking.send(new BifrostPayload(dimension, worldX(event.x()), 0, worldZ(event.y()), true));
-            onClose();
+            dragged = 0.0;
+            if (doubleClick) {
+                pick(worldX(event.x()), worldZ(event.y()));
+                travel();
+            }
             return true;
         }
         return super.mouseClicked(event, doubleClick);
     }
 
     @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (overMap(event.x(), event.y())) {
+            dragged += Math.abs(dragX) + Math.abs(dragY);
+            centerX -= dragX / CELL * SCALES[zoom];
+            centerZ -= dragY / CELL * SCALES[zoom];
+            return true;
+        }
+        return super.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        // A click that did not drag selects that spot.
+        if (event.button() == 0 && overMap(event.x(), event.y()) && dragged < 3.0) {
+            pick(worldX(event.x()), worldZ(event.y()));
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (overMap(mouseX, mouseY) && scrollY != 0) {
+            mapButton(scrollY > 0 ? 0 : 1);
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    private void marker(GuiGraphics graphics, double worldX, double worldZ, int color) {
+        int x = mapLeft() + MAP / 2 + (int) ((worldX - centerX) / SCALES[zoom] * CELL);
+        int y = top() + MAP / 2 + (int) ((worldZ - centerZ) / SCALES[zoom] * CELL);
+        if (overMap(x, y)) {
+            graphics.fill(x - 3, y - 3, x + 4, y + 4, 0xFF000000);
+            graphics.fill(x - 2, y - 2, x + 3, y + 3, color);
+        }
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
         int top = top();
         int mapLeft = mapLeft();
-        graphics.fill(mapLeft - 2, top - 2, mapLeft + MAP + 2, top + MAP + 2, 0xFF80D0FF);
+        graphics.fill(left() - 8, top - 24, mapLeft + MAP + 8, top + MAP + 40, 0xD0081020);
+        // A rainbow stripe across the top of the panel.
+        int[] rainbow = {0xFFFF3030, 0xFFFF9A20, 0xFFFFEE30, 0xFF40E060, 0xFF30B0FF, 0xFF5050FF, 0xFFB050FF};
+        for (int i = 0; i < rainbow.length; i++) {
+            graphics.fill(left() - 8, top - 24 + i, mapLeft + MAP + 8, top - 23 + i, rainbow[i]);
+        }
+        super.render(graphics, mouseX, mouseY, partialTick);
+
+        graphics.fill(mapLeft - 2, top - 2, mapLeft + MAP + 2, top + MAP + 2, 0xFFE0B840);
         graphics.fill(mapLeft, top, mapLeft + MAP, top + MAP, 0xFF101828);
-        for (int line = 0; line < MAP; line += 16) {
-            graphics.fill(mapLeft + line, top, mapLeft + line + 1, top + MAP, 0xFF26334A);
-            graphics.fill(mapLeft, top + line, mapLeft + MAP, top + line + 1, 0xFF26334A);
-        }
-        for (int i = 0; i < colors.length; i++) {
-            if (colors[i] != 0) {
-                int x = mapLeft + (i % CELLS) * CELL;
-                int y = top + (i / CELLS) * CELL;
-                graphics.fill(x, y, x + CELL, y + CELL, colors[i]);
+        int scale = SCALES[zoom];
+        for (int row = 0; row < CELLS; row++) {
+            for (int column = 0; column < CELLS; column++) {
+                int x = (int) Math.floor(centerX) + (column - CELLS / 2) * scale;
+                int z = (int) Math.floor(centerZ) + (row - CELLS / 2) * scale;
+                int color = BifrostMap.color(IDS[dimension], x, z);
+                if (color == 0 && (column % 10 == 0 || row % 10 == 0)) {
+                    color = 0xFF26334A;
+                }
+                if (color != 0) {
+                    graphics.fill(mapLeft + column * CELL, top + row * CELL,
+                            mapLeft + (column + 1) * CELL, top + (row + 1) * CELL, color);
+                }
             }
         }
-        // White dot marks the player.
+        for (int[] point : waypoints()) {
+            if (point[0] == dimension) {
+                marker(graphics, point[1], point[2], 0xFFFFD040);
+            }
+        }
         if (dimension == currentDimension()) {
-            int x = mapLeft + MAP / 2 + (minecraft.player.getBlockX() - centerX) * CELL / SCALES[zoom];
-            int y = top + MAP / 2 + (minecraft.player.getBlockZ() - centerZ) * CELL / SCALES[zoom];
-            if (overMap(x, y)) {
-                graphics.fill(x - 2, y - 2, x + 3, y + 3, 0xFFFFFFFF);
-            }
+            marker(graphics, minecraft.player.getX(), minecraft.player.getZ(), 0xFFFFFFFF);
         }
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, top - 16, 0xFF80D0FF);
-        if (overMap(mouseX, mouseY)) {
-            graphics.drawCenteredString(this.font,
-                    Component.literal("Click: X " + worldX(mouseX) + "  Z " + worldZ(mouseY)),
-                    mapLeft + MAP / 2, top + MAP + 28, 0xFFFFFFFF);
+        try {
+            marker(graphics, Integer.parseInt(xBox.getValue().trim()), Integer.parseInt(zBox.getValue().trim()),
+                    0xFFFF4040);
+        } catch (NumberFormatException exception) {
+            // Nothing chosen yet.
         }
-        graphics.drawCenteredString(this.font, error, left() + 70, top + 170, 0xFFFF6060);
+        graphics.drawString(this.font, "N", mapLeft + MAP / 2 - 2, top + 3, 0xFFFFFFFF);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, top - 14, 0xFF80D0FF);
+        String info = overMap(mouseX, mouseY)
+                ? "X " + worldX(mouseX) + "  Z " + worldZ(mouseY)
+                : "Drag, scroll, click. Zoom 1:" + scale;
+        graphics.drawCenteredString(this.font, Component.literal(info), mapLeft + MAP / 2, top + MAP + 26, 0xFFFFFFFF);
+        graphics.drawString(this.font, error, left(), top + MAP + 26, 0xFFFF6060);
     }
 
     @Override

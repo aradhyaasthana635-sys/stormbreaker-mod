@@ -1,6 +1,7 @@
 package com.thor.stormbreaker.registry;
 
 import com.thor.stormbreaker.StormbreakerMod;
+import com.thor.stormbreaker.block.BossAltarBlock;
 import com.thor.stormbreaker.block.MjolnirRestBlock;
 import com.thor.stormbreaker.item.GoatWhistleItem;
 import com.thor.stormbreaker.item.InfinityGauntletItem;
@@ -57,6 +58,14 @@ public final class ModItems {
 
     public static final Item GOAT_WHISTLE = register("goat_whistle", GoatWhistleItem::new,
             new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC));
+
+    public static final Item THANOS_ALTAR = registerAltar("thanos");
+
+    public static final Item HELA_ALTAR = registerAltar("hela");
+
+    public static final Item LOKI_ALTAR = registerAltar("loki");
+
+    public static final Item SURTUR_ALTAR = registerAltar("surtur");
 
     public static final Item URU = register("uru", Item::new,
             new Item.Properties().fireResistant().rarity(Rarity.RARE));
@@ -125,6 +134,16 @@ public final class ModItems {
         return Registry.register(BuiltInRegistries.BLOCK, key, block);
     }
 
+    private static Item registerAltar(String boss) {
+        String name = boss + "_altar";
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, StormbreakerMod.id(name));
+        Block block = Registry.register(BuiltInRegistries.BLOCK, key, new BossAltarBlock(boss,
+                BlockBehaviour.Properties.of().setId(key).strength(50.0F, 3600000.0F)
+                        .sound(SoundType.NETHERITE_BLOCK).lightLevel(state -> 12)));
+        return register(name, properties -> new BlockItem(block, properties),
+                new Item.Properties().useBlockDescriptionPrefix().fireResistant().rarity(Rarity.EPIC));
+    }
+
     public static void register() {
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> {
             entries.accept(STORMBREAKER);
@@ -136,6 +155,10 @@ public final class ModItems {
             entries.accept(SURTUR_EMBER);
             entries.accept(INFINITY_GAUNTLET);
             entries.accept(GOAT_WHISTLE);
+            entries.accept(THANOS_ALTAR);
+            entries.accept(HELA_ALTAR);
+            entries.accept(LOKI_ALTAR);
+            entries.accept(SURTUR_ALTAR);
             entries.accept(MJOLNIR_REST_ITEM);
             entries.accept(THOR_HELMET);
             entries.accept(THOR_CHESTPLATE);

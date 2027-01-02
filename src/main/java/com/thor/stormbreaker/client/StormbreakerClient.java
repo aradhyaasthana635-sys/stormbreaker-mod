@@ -53,6 +53,12 @@ public class StormbreakerClient implements ClientModInitializer {
         KeyMapping release = key("release", GLFW.GLFW_KEY_X, category);
         KeyMapping wheel = key("wheel", GLFW.GLFW_KEY_LEFT_ALT, category);
 
+        KeyMapping ice = key("ice", GLFW.GLFW_KEY_P, category);
+        KeyMapping vortex = key("vortex", GLFW.GLFW_KEY_COMMA, category);
+        KeyMapping clap = key("clap", GLFW.GLFW_KEY_PERIOD, category);
+        KeyMapping cataclysm = key("cataclysm", GLFW.GLFW_KEY_SEMICOLON, category);
+        ThorAnimations.register();
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             send(lightning, AbilityPayload.TARGETED_LIGHTNING);
             send(ring, AbilityPayload.LIGHTNING_RING);
@@ -72,6 +78,14 @@ public class StormbreakerClient implements ClientModInitializer {
             send(awaken, AbilityPayload.AWAKEN);
             send(shield, AbilityPayload.SHIELD);
             send(release, AbilityPayload.RELEASE_BLAST);
+            send(ice, AbilityPayload.ICE_PRISON);
+            send(vortex, AbilityPayload.VORTEX);
+            send(clap, AbilityPayload.THUNDER_CLAP);
+            send(cataclysm, AbilityPayload.CATACLYSM);
+            // Keep the Bifrost map up to date with where you have been.
+            if (client.player != null && client.player.tickCount % 60 == 0) {
+                BifrostMap.scan(client, 8);
+            }
             while (wheel.consumeClick()) {
                 if (client.screen == null && client.player != null
                         && ClientPlayNetworking.canSend(AbilityPayload.TYPE)) {

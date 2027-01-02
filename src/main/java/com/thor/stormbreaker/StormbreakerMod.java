@@ -1,10 +1,13 @@
 package com.thor.stormbreaker;
 
 import com.thor.stormbreaker.network.AbilityPayload;
+import com.thor.stormbreaker.network.AnimationPayload;
 import com.thor.stormbreaker.network.BifrostPayload;
 import com.thor.stormbreaker.network.CooldownPayload;
 import com.thor.stormbreaker.power.ThorAbilities;
 import com.thor.stormbreaker.power.ThorAura;
+import com.thor.stormbreaker.power.ThorCataclysm;
+import com.thor.stormbreaker.world.ThroneQuest;
 import com.thor.stormbreaker.power.ThorCall;
 import com.thor.stormbreaker.power.ThorGroundSmash;
 import com.thor.stormbreaker.power.ThorGoat;
@@ -43,6 +46,7 @@ public class StormbreakerMod implements ModInitializer {
                     }
                 });
         PayloadTypeRegistry.playS2C().register(CooldownPayload.TYPE, CooldownPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(AnimationPayload.TYPE, AnimationPayload.CODEC);
 
         PayloadTypeRegistry.playC2S().register(BifrostPayload.TYPE, BifrostPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(BifrostPayload.TYPE,
@@ -56,6 +60,8 @@ public class StormbreakerMod implements ModInitializer {
         ThorStorm.register();
         ThorUltimates.register();
         ThorBoss.register();
+        ThorCataclysm.register();
+        ThroneQuest.register();
         ThorGoat.register();
         ThorUpgrades.register();
         ThorWorthiness.register();

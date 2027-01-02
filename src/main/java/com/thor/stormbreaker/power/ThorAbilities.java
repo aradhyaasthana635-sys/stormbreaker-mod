@@ -71,7 +71,7 @@ public final class ThorAbilities {
         }
         switch (ability) {
             case AbilityPayload.TARGETED_LIGHTNING -> {
-                if (ready(player, ability, 20)) {
+                if (ready(player, ability, 100)) {
                     targetedLightning(player);
                 }
             }
@@ -93,6 +93,26 @@ public final class ThorAbilities {
             case AbilityPayload.BLAST -> {
                 if (ready(player, ability, 60)) {
                     ThorMoves.blast(player);
+                }
+            }
+            case AbilityPayload.ICE_PRISON -> {
+                if (ready(player, ability, 400)) {
+                    ThorCataclysm.icePrison(player);
+                }
+            }
+            case AbilityPayload.VORTEX -> {
+                if (ready(player, ability, 120)) {
+                    ThorCataclysm.vortex(player);
+                }
+            }
+            case AbilityPayload.THUNDER_CLAP -> {
+                if (ready(player, ability, 80)) {
+                    ThorCataclysm.thunderClap(player);
+                }
+            }
+            case AbilityPayload.CATACLYSM -> {
+                if (ready(player, ability, 600)) {
+                    ThorCataclysm.cataclysm(player);
                 }
             }
             default -> {
@@ -137,18 +157,18 @@ public final class ThorAbilities {
                 best = entity.position();
             }
         }
-        ThorLightning.strike(level, best, player);
+        ThorCataclysm.nuke(player, best, 15);
     }
 
     private static void lightningRing(ServerPlayer player) {
         ServerLevel level = (ServerLevel) player.level();
         // Direct storm damage. Villagers and peaceful mobs are left out of it.
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(18.0, 8.0, 18.0),
+                player.getBoundingBox().inflate(30.0, 12.0, 30.0),
                 entity -> entity != player && entity.isAlive() && !(entity instanceof ArmorStand)
                         && !entity.isAlliedTo(player) && !ThorWorthiness.isPeaceful(entity)
                         && (!(entity instanceof Player other) || player.canHarmPlayer(other)))) {
-            target.hurtServer(level, level.damageSources().playerAttack(player), 18.0F);
+            target.hurtServer(level, level.damageSources().playerAttack(player), 80.0F);
         }
         ThorStorm.start(player);
     }

@@ -130,6 +130,13 @@ public final class ThorPowers {
             }
 
             boolean holding = isHoldingWeapon(player);
+            if (holding && player.getAbilities().flying && player.isSprinting() && server.getTickCount() % 3 == 0) {
+                ServerLevel world = (ServerLevel) player.level();
+                world.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 0.8, player.getZ(),
+                        8, 0.4, 0.4, 0.4, 0.02);
+                world.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.8, player.getZ(),
+                        4, 0.2, 0.2, 0.2, 0.05);
+            }
             boolean weaponInAir = WEAPON_IN_AIR_UNTIL.getOrDefault(player.getUUID(), 0) > now(player);
 
             if (holding && server.getTickCount() % 10 == 0) {
@@ -160,6 +167,7 @@ public final class ThorPowers {
             return;
         }
         player.getAbilities().mayfly = true;
+        player.getAbilities().setFlyingSpeed(0.11F);
         player.onUpdateAbilities();
         GRANTED_FLIGHT.add(player.getUUID());
     }
@@ -169,6 +177,7 @@ public final class ThorPowers {
             return;
         }
         player.getAbilities().mayfly = false;
+        player.getAbilities().setFlyingSpeed(0.05F);
         player.getAbilities().flying = false;
         player.onUpdateAbilities();
     }
