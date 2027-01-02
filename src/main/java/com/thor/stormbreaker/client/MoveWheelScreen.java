@@ -9,11 +9,12 @@ import net.minecraft.network.chat.Component;
 /** A ring of buttons, one for each move. */
 public class MoveWheelScreen extends Screen {
     private static final String[] NAMES = {"strike", "ring", "ground_slam", "blast", "release", "hunt",
-            "guard", "call", "thunderstorm", "awaken", "shield"};
+            "guard", "call", "thunderstorm", "awaken", "shield", "ice", "vortex", "clap", "cataclysm"};
     private static final int[] MOVES = {AbilityPayload.TARGETED_LIGHTNING, AbilityPayload.LIGHTNING_RING,
             AbilityPayload.GROUND_SMASH, AbilityPayload.BLAST, AbilityPayload.RELEASE_BLAST, AbilityPayload.HUNT,
             AbilityPayload.GUARD_TOGGLE, AbilityPayload.CALL, AbilityPayload.THUNDERSTORM, AbilityPayload.AWAKEN,
-            AbilityPayload.SHIELD};
+            AbilityPayload.SHIELD, AbilityPayload.ICE_PRISON, AbilityPayload.VORTEX,
+            AbilityPayload.THUNDER_CLAP, AbilityPayload.CATACLYSM};
 
     public MoveWheelScreen() {
         super(Component.literal("Thor's Moves"));
@@ -24,8 +25,8 @@ public class MoveWheelScreen extends Screen {
         for (int i = 0; i < MOVES.length; i++) {
             int move = MOVES[i];
             double angle = Math.PI * 2.0 * i / MOVES.length - Math.PI / 2.0;
-            int x = this.width / 2 + (int) (Math.cos(angle) * 130.0) - 50;
-            int y = this.height / 2 + (int) (Math.sin(angle) * 90.0) - 10;
+            int x = this.width / 2 + (int) (Math.cos(angle) * 140.0) - 50;
+            int y = this.height / 2 + (int) (Math.sin(angle) * 105.0) - 10;
             addRenderableWidget(Button.builder(Component.translatable("key.stormbreaker." + NAMES[i]), button -> {
                 onClose();
                 ClientPlayNetworking.send(new AbilityPayload(move));

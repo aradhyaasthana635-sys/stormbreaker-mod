@@ -1,6 +1,7 @@
 package com.thor.stormbreaker.entity;
 
 import com.thor.stormbreaker.power.ThorAura;
+import com.thor.stormbreaker.power.ThorCataclysm;
 import com.thor.stormbreaker.power.ThorLightning;
 import com.thor.stormbreaker.power.ThorPowers;
 import com.thor.stormbreaker.registry.ModEntities;
@@ -262,7 +263,7 @@ public class ThrownWeaponEntity extends Entity {
             target.hurtServer(level, source,
                     EnchantmentHelper.modifyDamage(level, getItem(), target, source, 18.0F));
             target.invulnerableTime = 0;
-            ThorLightning.strike(level, target.position(), owner);
+            ThorCataclysm.nuke(owner, target.position(), 15);
         }
     }
 

@@ -3,6 +3,7 @@ package com.thor.stormbreaker.boss;
 import com.mojang.serialization.Codec;
 import com.thor.stormbreaker.StormbreakerMod;
 import com.thor.stormbreaker.registry.ModItems;
+import com.thor.stormbreaker.world.ThroneQuest;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -231,6 +232,7 @@ public final class ThorBoss {
             return;
         }
         String kind = boss.getAttachedOrElse(KIND, "thanos");
+        ThroneQuest.bossKilled(level, boss.blockPosition(), kind);
         List<ItemStack> drops = new ArrayList<>(List.of(
                 new ItemStack(ModItems.URU_BLOCK_ITEM, 4), new ItemStack(Items.NETHER_STAR, 2),
                 new ItemStack(Items.ENCHANTED_GOLDEN_APPLE, 4), new ItemStack(Items.TOTEM_OF_UNDYING),

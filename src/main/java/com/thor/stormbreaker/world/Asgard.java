@@ -19,9 +19,17 @@ public final class Asgard {
 
     public static void buildIfMissing(ServerLevel level) {
         // The gold block at the heart of the palace marks it as already built.
-        if (level.getBlockState(new BlockPos(0, 100, 0)).is(Blocks.GOLD_BLOCK)) {
-            return;
+        if (!level.getBlockState(new BlockPos(0, 100, 0)).is(Blocks.GOLD_BLOCK)) {
+            buildPalace(level);
         }
+        // A second marker under the first, so older worlds get the new districts too.
+        if (!level.getBlockState(new BlockPos(0, 99, 0)).is(Blocks.EMERALD_BLOCK)) {
+            AsgardDistricts.build(level);
+            set(level, 0, 99, 0, Blocks.EMERALD_BLOCK);
+        }
+    }
+
+    private static void buildPalace(ServerLevel level) {
         // Floating island.
         for (int x = -30; x <= 30; x++) {
             for (int z = -30; z <= 30; z++) {
@@ -80,7 +88,7 @@ public final class Asgard {
         set(level, 0, 100, 0, Blocks.GOLD_BLOCK);
     }
 
-    private static void set(ServerLevel level, int x, int y, int z, Block block) {
+    static void set(ServerLevel level, int x, int y, int z, Block block) {
         level.setBlock(new BlockPos(x, y, z), block.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 }

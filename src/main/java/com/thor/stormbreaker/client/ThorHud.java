@@ -41,6 +41,10 @@ public final class ThorHud {
             case AbilityPayload.CHARGE_START -> "god_blast";
             case AbilityPayload.AWAKEN -> "awaken";
             case AbilityPayload.RELEASE_BLAST -> "release";
+            case AbilityPayload.ICE_PRISON -> "ice";
+            case AbilityPayload.VORTEX -> "vortex";
+            case AbilityPayload.THUNDER_CLAP -> "clap";
+            case AbilityPayload.CATACLYSM -> "cataclysm";
             default -> "guard";
         };
     }

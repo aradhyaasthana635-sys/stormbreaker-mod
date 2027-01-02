@@ -64,12 +64,21 @@ public final class ThorUltimates {
             endShield(handler.player);
             CHARGING.remove(handler.player.getUUID());
         });
-        // Fast arrows can outrun the shield's scan, so projectile damage is also stopped here.
+        // While the shield spins, no attack, arrow or explosion gets through.
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayer player && SHIELDS.containsKey(player.getUUID())
-                    && source.is(DamageTypeTags.IS_PROJECTILE)) {
-                if (source.getEntity() instanceof LivingEntity shooter && shooter != player) {
-                    counter(player, shooter);
+                    && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                    && (source.getEntity() != null || source.is(DamageTypeTags.IS_PROJECTILE)
+                    || source.is(DamageTypeTags.IS_EXPLOSION))) {
+                if (source.getEntity() instanceof LivingEntity attacker && attacker != player
+                        && attacker.distanceTo(player) < 48.0F) {
+                    // Only answer once per half second, so two shields cannot loop.
+                    if (attacker.invulnerableTime <= 10) {
+                        Vec3 away = attacker.position().subtract(player.position()).normalize();
+                        attacker.push(away.x * 1.5, 0.5, away.z * 1.5);
+                        attacker.hurtMarked = true;
+                        counter(player, attacker);
+                    }
                 }
                 return false;
             }
@@ -108,8 +117,13 @@ public final class ThorUltimates {
             }
             case AbilityPayload.RELEASE_BLAST -> {
                 if (now(player) >= RELEASE_READY.getOrDefault(player.getUUID(), 0)) {
-                    fireBeam(player, 24.0F, true);
-                    cooldown(player, RELEASE_READY, AbilityPayload.RELEASE_BLAST, 160);
+                    if (ThorCataclysm.dualWielding(player)) {
+                        ThorCataclysm.cross(player);
+                        cooldown(player, RELEASE_READY, AbilityPayload.RELEASE_BLAST, 400);
+                    } else {
+                        fireBeam(player, 24.0F, true);
+                        cooldown(player, RELEASE_READY, AbilityPayload.RELEASE_BLAST, 160);
+                    }
                 } else {
                     player.displayClientMessage(Component.translatable("message.stormbreaker.cooldown"), true);
                 }
@@ -159,12 +173,13 @@ public final class ThorUltimates {
         boolean full = charge >= FULL_CHARGE && dualWielding(player);
         // Full dual charge is 12 hearts that armor cannot reduce, enough to pop a totem.
         float damage = full ? 24.0F : 6.0F + 8.0F * Math.min(charge, FULL_CHARGE) / FULL_CHARGE;
-        fireBeam(player, damage, full);
+        Vec3 end = fireBeam(player, damage, full);
+        ThorCataclysm.nuke(player, end, 15);
         cooldown(player, BLAST_READY, AbilityPayload.CHARGE_START, 200);
     }
 
     /** A lightning beam that hits everyone in a line. A piercing beam ignores armor. */
-    private static void fireBeam(ServerPlayer player, float damage, boolean full) {
+    private static Vec3 fireBeam(ServerPlayer player, float damage, boolean full) {
         ServerLevel level = (ServerLevel) player.level();
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle().normalize();
@@ -198,6 +213,7 @@ public final class ThorUltimates {
         ThorLightning.visual(level, end);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 3.0F, full ? 0.6F : 1.2F);
+        return end;
     }
 
     // ---------------- Thunderstorm ----------------
@@ -296,7 +312,6 @@ public final class ThorUltimates {
     private static void counter(ServerPlayer player, LivingEntity shooter) {
         ServerLevel level = (ServerLevel) player.level();
         if (shooter.level() == level && hostileTo(player, shooter)) {
-            shooter.invulnerableTime = 0;
             shooter.hurtServer(level, level.damageSources().playerAttack(player), 12.0F);
             ThorLightning.strike(level, shooter.position(), player);
         }

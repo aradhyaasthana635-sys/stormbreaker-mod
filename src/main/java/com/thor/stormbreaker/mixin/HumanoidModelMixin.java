@@ -1,6 +1,7 @@
 package com.thor.stormbreaker.mixin;
 
 import com.thor.stormbreaker.client.FlightPose;
+import com.thor.stormbreaker.network.AnimationPayload;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -22,7 +23,36 @@ public class HumanoidModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V",
             at = @At("TAIL"), require = 0)
     private void stormbreaker$flyingPose(HumanoidRenderState state, CallbackInfo info) {
+        Integer animation = state.getData(FlightPose.ANIMATION);
+        if (animation != null && animation != 0) {
+            float shake = (float) Math.sin(state.ageInTicks * 2.0F) * 0.04F;
+            if (animation == AnimationPayload.CROSS) {
+                // Both weapons held out and crossed in front of the chest.
+                rightArm.xRot = -1.55F + shake;
+                rightArm.yRot = -0.65F;
+                leftArm.xRot = -1.55F - shake;
+                leftArm.yRot = 0.65F;
+            } else if (animation == AnimationPayload.SPIN) {
+                rightArm.xRot = shake;
+                rightArm.zRot = 1.55F;
+                leftArm.xRot = -shake;
+                leftArm.zRot = -1.55F;
+            } else {
+                rightArm.xRot = -3.0F + shake;
+                rightArm.zRot = 0.1F;
+            }
+            return;
+        }
         if (!Boolean.TRUE.equals(state.getData(FlightPose.FLYING))) {
+            return;
+        }
+        if (Boolean.TRUE.equals(state.getData(FlightPose.FAST))) {
+            // Superman dive: weapon arm forward, body straight.
+            rightArm.xRot = -3.14F;
+            leftArm.xRot = 0.1F;
+            leftArm.zRot = -0.1F;
+            rightLeg.xRot = 0.05F;
+            leftLeg.xRot = 0.05F;
             return;
         }
         float sway = (float) Math.sin(state.ageInTicks * 0.2F) * 0.08F;
